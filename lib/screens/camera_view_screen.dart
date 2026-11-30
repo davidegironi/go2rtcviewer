@@ -189,7 +189,19 @@ class _Video extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => SizedBox.expand(
         child: mode == AppAspectRatioMode.stretch
-            ? ClipRect(child: Texture(textureId: renderer.textureId ?? 0))
+            ? ValueListenableBuilder<RTCVideoValue>(
+                valueListenable: renderer,
+                builder: (context, value, child) => FittedBox(
+                  fit: BoxFit.fill,
+                  clipBehavior: Clip.hardEdge,
+                  child: SizedBox(
+                    width: constraints.maxHeight * value.aspectRatio,
+                    height: constraints.maxHeight,
+                    child: child,
+                  ),
+                ),
+                child: RTCVideoView(renderer),
+              )
             : RTCVideoView(
                 renderer,
                 objectFit: mode == AppAspectRatioMode.cover

@@ -92,109 +92,104 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
 
-    return BlocListener<SessionCubit, SessionState>(
-      listener: (context, state) {
-        if (state.status == SessionStatus.ready &&
-            ModalRoute.of(context)?.settings.name == AppRoutes.login &&
-            context.mounted) {
-          context.read<CamerasCubit>().refresh();
-          Navigator.of(context).pop();
-        }
-      },
-      child: BlocProvider<LoginCubit>(
-        create: (context) => LoginCubit(context.read<SessionCubit>()),
-        child: BlocListener<LoginCubit, LoginState>(
-          listener: (context, state) {
-            if (state is LoginFailure && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(errorMessage(l10n, state.error))),
-              );
-            }
-          },
-          child: Scaffold(
-            appBar: AppBar(title: Text(l10n.loginTitle)),
-            body: SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Icon(
-                          Icons.videocam_outlined,
-                          size: 64,
-                          color: Theme.of(context).colorScheme.primary,
+    return BlocProvider<LoginCubit>(
+      create: (context) => LoginCubit(context.read<SessionCubit>()),
+      child: BlocListener<LoginCubit, LoginState>(
+        listener: (context, state) {
+          if (state is LoginSuccess &&
+              ModalRoute.of(context)?.settings.name == AppRoutes.login) {
+            context.read<CamerasCubit>().refresh();
+            Navigator.of(context).pop();
+          }
+          if (state is LoginFailure && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(errorMessage(l10n, state.error))),
+            );
+          }
+        },
+        child: Scaffold(
+          appBar: AppBar(title: Text(l10n.loginTitle)),
+          body: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Icon(
+                        Icons.videocam_outlined,
+                        size: 64,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(height: 24),
+                      TextFormField(
+                        controller: _urlController,
+                        keyboardType: TextInputType.url,
+                        autocorrect: false,
+                        decoration: InputDecoration(
+                          labelText: l10n.serverUrl,
+                          hintText: l10n.serverUrlHint,
+                          border: const OutlineInputBorder(),
                         ),
-                        const SizedBox(height: 24),
-                        TextFormField(
-                          controller: _urlController,
-                          keyboardType: TextInputType.url,
-                          autocorrect: false,
-                          decoration: InputDecoration(
-                            labelText: l10n.serverUrl,
-                            hintText: l10n.serverUrlHint,
-                            border: const OutlineInputBorder(),
-                          ),
-                          validator: (value) =>
-                              (value == null || value.trim().isEmpty)
-                              ? l10n.invalidUrl
-                              : null,
+                        validator: (value) =>
+                            (value == null || value.trim().isEmpty)
+                            ? l10n.invalidUrl
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _userController,
+                        autocorrect: false,
+                        decoration: InputDecoration(
+                          labelText: l10n.username,
+                          hintText: l10n.usernameHint,
+                          border: const OutlineInputBorder(),
                         ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _userController,
-                          autocorrect: false,
-                          decoration: InputDecoration(
-                            labelText: l10n.username,
-                            hintText: l10n.usernameHint,
-                            border: const OutlineInputBorder(),
-                          ),
-                          validator: (value) =>
-                              (value == null || value.trim().isEmpty)
-                              ? l10n.notLoggedIn
-                              : null,
-                        ),
-                        const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _passwordController,
-                          obscureText: _obscure,
-                          decoration: InputDecoration(
-                            labelText: l10n.password,
-                            hintText: l10n.passwordHint,
-                            border: const OutlineInputBorder(),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscure
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
-                              onPressed: () =>
-                                  setState(() => _obscure = !_obscure),
+                        validator: (value) =>
+                            (value == null || value.trim().isEmpty)
+                            ? l10n.notLoggedIn
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _passwordController,
+                        obscureText: _obscure,
+                        decoration: InputDecoration(
+                          labelText: l10n.password,
+                          hintText: l10n.passwordHint,
+                          border: const OutlineInputBorder(),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _obscure
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
                             ),
+                            onPressed: () =>
+                                setState(() => _obscure = !_obscure),
                           ),
                         ),
-                        const SizedBox(height: 24),
-                        BlocBuilder<LoginCubit, LoginState>(
-                          builder: (context, state) => FilledButton(
-                            onPressed: state is LoginLoading
-                                ? null
-                                : () => _submit(context.read<LoginCubit>()),
-                            child: state is LoginLoading
-                                ? const SizedBox(
-                                    height: 20,
-                                    width: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : Text(l10n.signIn),
-                          ),
+                      ),
+                      const SizedBox(height: 24),
+                      BlocBuilder<LoginCubit, LoginState>(
+                        builder: (context, state) => FilledButton(
+                          onPressed: state is LoginLoading
+                              ? null
+                              : () => _submit(context.read<LoginCubit>()),
+                          child: state is LoginLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(l10n.signIn),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),

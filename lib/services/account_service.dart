@@ -50,12 +50,17 @@ class AccountService {
     // Verified once before saving; a second verification would be redundant.
     final result = await auth.verify(account);
     if (result.error != null) return result;
-    if (byId(account.id) == null) {
-      _accounts.add(account);
-      await storage.saveAccounts(_accounts);
+    final updated = List<ServerAccount>.from(_accounts);
+    final index = updated.indexWhere((item) => item.id == account.id);
+    if (index < 0) {
+      updated.add(account);
+    } else {
+      updated[index] = account;
     }
-    _activeId = account.id;
+    await storage.saveAccounts(updated);
     await storage.saveActiveId(account.id);
+    _accounts = updated;
+    _activeId = account.id;
     return result;
   }
 

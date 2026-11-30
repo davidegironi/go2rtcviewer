@@ -7,6 +7,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
+  crypto: ^3.0.8
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
@@ -34,3 +35,5 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    - tools/icons/generated/icon.png

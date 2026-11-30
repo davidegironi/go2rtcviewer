@@ -193,6 +193,8 @@ relay/network configuration may be needed.
 
 The dashboard menu contains **Accounts**, **Settings**, and **About**.
 Use Accounts to add another server, select an account, or remove one.
+Adding the same server URL and username again updates its saved password after
+successful verification. A failed addition leaves existing accounts connected.
 Removing an account deletes its saved credentials, camera list, and thumbnails
 from the app; it does not change the go2rtc server.
 

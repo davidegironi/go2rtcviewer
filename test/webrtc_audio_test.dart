@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go2rtcviewer/models/server_account.dart';
@@ -7,12 +9,20 @@ import 'package:go2rtcviewer/services/webrtc_service.dart';
 import 'package:go2rtcviewer/utils/dio_utils.dart';
 
 class AudioSignalingService extends Go2RTCService {
+  Completer<DioUtilsResponse<String>>? pending;
+  Completer<void>? started;
+
   @override
   Future<DioUtilsResponse<String>> createWebRTCOffer(
     ServerAccount account,
     String streamName,
     String offerSdp,
-  ) async => const DioUtilsResponse(response: 'v=0\r\n');
+  ) async {
+    started?.complete();
+    return pending == null
+        ? const DioUtilsResponse(response: 'v=0\r\n')
+        : await pending!.future;
+  }
 }
 
 void main() {
@@ -34,7 +44,12 @@ void main() {
   };
   final calls = <MethodCall>[];
   late WebRTCService service;
+  late AudioSignalingService signaling;
   var audioOffered = true;
+  String? blockedMethod;
+  late Completer<void> methodStarted;
+  late Completer<void> releaseMethod;
+  var rejectAnswer = false;
 
   Map<String, Object> track(String kind) => {
     'id': kind,
@@ -70,6 +85,10 @@ void main() {
   setUp(() {
     calls.clear();
     audioOffered = true;
+    blockedMethod = null;
+    methodStarted = Completer<void>();
+    releaseMethod = Completer<void>();
+    rejectAnswer = false;
     for (final name in [peerEvents, textureEvents]) {
       binding.defaultBinaryMessenger.setMockMethodCallHandler(
         MethodChannel(name),
@@ -80,6 +99,10 @@ void main() {
       call,
     ) async {
       calls.add(call);
+      if (call.method == blockedMethod) {
+        methodStarted.complete();
+        await releaseMethod.future;
+      }
       switch (call.method) {
         case 'createVideoRenderer':
           return {'textureId': 1};
@@ -106,6 +129,7 @@ void main() {
         case 'getIceGatheringState':
           return {'state': 'complete'};
         case 'setRemoteDescription':
+          if (rejectAnswer) throw PlatformException(code: 'invalid-sdp');
           await sendTrack('video');
           if (audioOffered) await sendTrack('audio');
           return null;
@@ -113,10 +137,8 @@ void main() {
           return null;
       }
     });
-    service = WebRTCService(
-      go2rtc: AudioSignalingService(),
-      snapshots: SnapshotService(),
-    );
+    signaling = AudioSignalingService();
+    service = WebRTCService(go2rtc: signaling, snapshots: SnapshotService());
   });
 
   tearDown(() async {
@@ -178,4 +200,84 @@ void main() {
       isEmpty,
     );
   });
+
+  for (final method in ['createVideoRenderer', 'createPeerConnection']) {
+    test(
+      'stopping during $method releases late resources before reopening',
+      () async {
+        blockedMethod = method;
+        final opening = service.connect(account, 'old');
+        await methodStarted.future;
+        final stopping = service.stop();
+        releaseMethod.complete();
+        await Future.wait([opening, stopping]);
+        expect(service.isConnected, isFalse);
+        expect(calls.where((call) => call.method == 'createOffer'), isEmpty);
+        expect(
+          calls.where((call) => call.method == 'videoRendererDispose'),
+          hasLength(1),
+        );
+        if (method == 'createPeerConnection') {
+          expect(
+            calls.where((call) => call.method == 'peerConnectionDispose'),
+            hasLength(1),
+          );
+        }
+
+        blockedMethod = null;
+        await service.connect(account, 'new');
+        expect(service.isConnected, isTrue);
+      },
+    );
+  }
+
+  test(
+    'stop cancels signaling and a late answer cannot affect the next peer',
+    () async {
+      final oldAnswer = Completer<DioUtilsResponse<String>>();
+      signaling
+        ..pending = oldAnswer
+        ..started = Completer<void>();
+      final opening = service.connect(account, 'old');
+      await signaling.started!.future;
+      await service.stop().timeout(const Duration(seconds: 2));
+      await opening;
+      expect(service.isConnected, isFalse);
+      expect(
+        calls.where((call) => call.method == 'setRemoteDescription'),
+        isEmpty,
+      );
+
+      signaling
+        ..pending = null
+        ..started = null;
+      await service.connect(account, 'new');
+      oldAnswer.complete(const DioUtilsResponse(response: 'old answer'));
+      await Future<void>.delayed(Duration.zero);
+      expect(service.isConnected, isTrue);
+      expect(
+        calls.where((call) => call.method == 'setRemoteDescription'),
+        hasLength(1),
+      );
+    },
+  );
+
+  test(
+    'a rejected answer releases resources and does not block retry',
+    () async {
+      rejectAnswer = true;
+      await expectLater(
+        service.connect(account, 'camera'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(service.isConnected, isFalse);
+      expect(
+        calls.where((call) => call.method == 'peerConnectionDispose'),
+        hasLength(1),
+      );
+      rejectAnswer = false;
+      await service.connect(account, 'camera');
+      expect(service.isConnected, isTrue);
+    },
+  );
 }

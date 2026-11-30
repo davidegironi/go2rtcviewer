@@ -46,6 +46,8 @@ class ViewerCubit extends Cubit<ViewerState> {
   StreamSubscription<dynamic>? _settingsSubscription;
   List<Camera> _cameras = <Camera>[];
   int _index = 0;
+  int _request = 0;
+  Future<void>? _leaving;
 
   RTCVideoRenderer get renderer => webrtc.renderer;
 
@@ -65,6 +67,9 @@ class ViewerCubit extends Cubit<ViewerState> {
   }
 
   Future<void> open(List<Camera> cameras, int index) async {
+    final request = ++_request;
+    await _leaving;
+    if (isClosed || request != _request) return;
     _cameras = cameras;
     await _show(index, captureCurrent: false);
   }
@@ -74,10 +79,11 @@ class ViewerCubit extends Cubit<ViewerState> {
   Future<void> previous() => _show(_index - 1);
 
   Future<void> _show(int index, {bool captureCurrent = true}) async {
-    if (index < 0 || index >= _cameras.length) return;
+    if (_leaving != null || index < 0 || index >= _cameras.length) return;
     final camera = _cameras[index];
     final account = accounts.byId(camera.accountId);
     if (account == null) return;
+    final request = ++_request;
 
     final previousCamera = current;
     final previousAccount = previousCamera == null
@@ -90,12 +96,13 @@ class ViewerCubit extends Cubit<ViewerState> {
       await webrtc.capture(previousAccount, previousCamera.name);
     }
 
+    if (isClosed || request != _request) return;
     _index = index;
-    if (isClosed) return;
     emit(
       state.copyWith(
         status: ViewerStatus.connecting,
-        error: null,
+        clearError: true,
+        hasAudio: false,
         index: index,
         total: _cameras.length,
         aspectRatio: settings.state.aspectRatio,
@@ -104,7 +111,7 @@ class ViewerCubit extends Cubit<ViewerState> {
 
     try {
       await webrtc.connect(account, camera.name);
-      if (!isClosed) {
+      if (!isClosed && request == _request) {
         emit(state.copyWith(status: ViewerStatus.playing));
       }
     } on WebRTCFailure catch (failure) {
@@ -112,7 +119,7 @@ class ViewerCubit extends Cubit<ViewerState> {
         'WebRTC connection failed with code: ${failure.code}',
         name: 'ViewerCubit',
       );
-      if (!isClosed) {
+      if (!isClosed && request == _request) {
         emit(state.copyWith(status: ViewerStatus.failure, error: failure.code));
       }
     } catch (error, stackTrace) {
@@ -122,7 +129,7 @@ class ViewerCubit extends Cubit<ViewerState> {
         error: error,
         stackTrace: stackTrace,
       );
-      if (!isClosed) {
+      if (!isClosed && request == _request) {
         emit(
           state.copyWith(
             status: ViewerStatus.failure,
@@ -153,22 +160,32 @@ class ViewerCubit extends Cubit<ViewerState> {
 
   // Called when leaving the view: save the last frame and release resources.
   // The cubit itself stays open so it can be reused by the next camera view.
-  Future<void> leave() async {
-    final camera = current;
-    final account = camera == null ? null : accounts.byId(camera.accountId);
-    if (camera != null && account != null && webrtc.isConnected) {
-      await webrtc.capture(account, camera.name);
-    }
-    await webrtc.stop();
-    _cameras = <Camera>[];
-    _index = 0;
-    if (!isClosed) {
-      emit(
-        ViewerState(
-          aspectRatio: settings.state.aspectRatio,
-          audioEnabled: settings.state.audioEnabled,
-        ),
-      );
+  Future<void> leave() {
+    _request++;
+    if (_leaving != null) return _leaving!;
+    return _leaving = _leave();
+  }
+
+  Future<void> _leave() async {
+    try {
+      final camera = current;
+      final account = camera == null ? null : accounts.byId(camera.accountId);
+      if (camera != null && account != null && webrtc.isConnected) {
+        await webrtc.capture(account, camera.name);
+      }
+      await webrtc.stop();
+      _cameras = <Camera>[];
+      _index = 0;
+      if (!isClosed) {
+        emit(
+          ViewerState(
+            aspectRatio: settings.state.aspectRatio,
+            audioEnabled: settings.state.audioEnabled,
+          ),
+        );
+      }
+    } finally {
+      _leaving = null;
     }
   }
 

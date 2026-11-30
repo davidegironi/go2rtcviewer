@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../state/session/session_cubit.dart';
+import '../widgets/app_logo.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -24,8 +25,9 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    // A short delay keeps the splash visible while storage is initialized.
-    Timer(const Duration(milliseconds: 500), _initialize);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_initialize());
+    });
   }
 
   Future<void> _initialize() async {
@@ -40,11 +42,7 @@ class _SplashScreenState extends State<SplashScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(
-            Icons.videocam_outlined,
-            size: 72,
-            color: Theme.of(context).colorScheme.primary,
-          ),
+          const AppLogo(size: 128),
           const SizedBox(height: 16),
           Text(
             AppLocalizations.of(context).appTitle,

@@ -103,6 +103,30 @@ void main() {
     expect(await file.readAsBytes(), previous);
   });
 
+  test(
+    'similar and case-only stream names keep independent snapshots',
+    () async {
+      const names = ['front.door', 'front door', 'front_door', 'FRONT_DOOR'];
+      for (var i = 0; i < names.length; i++) {
+        await snapshots.capture(
+          FakeCaptureTrack(img.encodePng(img.Image(width: 8 + i, height: 6))),
+          account,
+          names[i],
+        );
+      }
+      for (var i = 0; i < names.length; i++) {
+        final file = snapshots.fileFor(account.id, names[i]);
+        expect(img.decodeJpg(await file.readAsBytes())!.width, 8 + i);
+      }
+
+      await snapshots.prune(account.id, [names.first]);
+      expect(snapshots.fileFor(account.id, names.first).existsSync(), isTrue);
+      for (final name in names.skip(1)) {
+        expect(snapshots.fileFor(account.id, name).existsSync(), isFalse);
+      }
+    },
+  );
+
   test('an overwritten snapshot invalidates the cached thumbnail', () async {
     Future<void> capture(int width) => snapshots.capture(
       FakeCaptureTrack(img.encodePng(img.Image(width: width, height: 6))),

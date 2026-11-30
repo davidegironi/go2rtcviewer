@@ -41,7 +41,9 @@ class SessionCubit extends Cubit<SessionState> {
     );
     final result = await accounts.add(account);
     if (result.error != null) {
-      emit(SessionState.login(error: result.error));
+      if (state.status != SessionStatus.ready) {
+        emit(SessionState.login(error: result.error));
+      }
       return result.error;
     }
     _emitReadyOrLogin();

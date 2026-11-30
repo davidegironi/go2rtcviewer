@@ -2,10 +2,12 @@
 /// keep at most one file per account/stream in app-private storage.
 library;
 
+import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/painting.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -39,8 +41,11 @@ class SnapshotService {
 
   File fileFor(String accountId, String streamName) => File(
     '${_snapshots.path}/${Helpers.makeSafeIdentifier(accountId)}/'
-    '${Helpers.makeSafeIdentifier(streamName)}.jpg',
+    '${_streamIdentifier(streamName)}.jpg',
   );
+
+  String _streamIdentifier(String streamName) =>
+      sha256.convert(utf8.encode(streamName)).toString();
 
   // Capture from a remote video track. Failure leaves the previous file.
   Future<void> capture(
@@ -93,7 +98,7 @@ class SnapshotService {
       '${_snapshots.path}/${Helpers.makeSafeIdentifier(accountId)}',
     );
     if (!dir.existsSync()) return;
-    final valid = streamNames.map(Helpers.makeSafeIdentifier).toSet();
+    final valid = streamNames.map(_streamIdentifier).toSet();
     for (final entity in dir.listSync()) {
       if (entity is File &&
           !valid.contains(

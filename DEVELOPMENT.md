@@ -17,6 +17,12 @@ go2rtc installations. Use the name **Go2RTC Viewer** consistently in user-facing
 branding, titles, splash, About, and any distribution. Do not present it as an
 official go2rtc product.
 
+Use `tools/icons/generated/icon.png` for the shared in-app logo on the Flutter
+splash, About page, and above the app name in the drawer header. It is bundled
+directly as a Flutter asset; regenerate it using
+[the icon conversion scripts](tools/icons/README.md) when changing the artwork.
+Native launch screens and launcher icons are configured separately.
+
 The data path is:
 
 ```text
@@ -159,6 +165,9 @@ branding. Product requirements take precedence over reference-app behavior.
   as far as the existing error model allows.
 - Identify accounts by normalized URL and username, allowing different identities
   on the same server. Adding/selecting one must not remove other accounts.
+  Re-adding an existing identity replaces its credentials only after successful
+  verification. Failed additions keep the current session and form intact.
+  Close the add form on its own login success, even if session values are unchanged.
 - Store credentials through Flutter Secure Storage only. Never put passwords in
   URLs, SharedPreferences, logs, screenshots, test fixtures, or example configs.
   Basic Auth header encoding is not encryption: external access requires HTTPS.
@@ -286,8 +295,11 @@ APIs unavailable in browsers.
 
 ### Android network monitor
 
-Keep `android.permission.ACCESS_NETWORK_STATE` in the
+Keep both `android.permission.INTERNET` and
+`android.permission.ACCESS_NETWORK_STATE` in the
 [main Android manifest](android/app/src/main/AndroidManifest.xml).
+The Internet permission must not be limited to debug/profile manifests:
+release builds need API and media network access too.
 Even receive-only playback starts the native network monitor when ICE gathering
 begins after `setLocalDescription`. Without this install-time permission,
 `NetworkMonitorAutoDetect` throws `SecurityException` and WebRTC can abort with
@@ -298,6 +310,26 @@ device with `flutter run -d <device-id>`, open a camera, then retry/reopen it to
 exercise teardown. Capture Flutter output and `adb logcat -b all` only with
 credentials, private URLs, and ICE secrets redacted. Dart-only tests cannot
 exercise this native/JNI failure.
+
+### macOS sandbox networking
+
+Keep `com.apple.security.network.client` enabled in both
+[DebugProfile.entitlements](macos/Runner/DebugProfile.entitlements) and
+[Release.entitlements](macos/Runner/Release.entitlements). The sandbox's server
+permission alone does not permit outgoing API or WebRTC connections.
+
+### Connection cancellation and Stretch rendering
+
+Leaving or replacing a viewer invalidates pending setup immediately. Serialize
+native resource creation and cleanup, check cancellation after asynchronous
+steps, and discard late signaling answers. A late peer or renderer must be
+released before starting another connection; stale results must not update
+the viewer state. Reopening also waits for the previous snapshot and teardown.
+
+Use `RTCVideoView` in every aspect mode, including Stretch. A bare Flutter
+`Texture` bypasses the plugin's browser rendering. Stretch scales a video-sized
+view with `BoxFit.fill` and updates its size when video dimensions or rotation
+change.
 
 ### SDP termination and Windows renderer attachment
 
@@ -323,6 +355,13 @@ Android `captureFrame` can return JPEG bytes despite a temporary `.png` filename
 desktop returns PNG. Detect format from bytes, then encode the saved JPEG.
 Evict the previous `FileImage` cache entry after updating a snapshot so the
 dashboard shows the new image.
+
+Snapshot filenames use a lowercase SHA-256 digest of the exact stream name,
+keeping punctuation, whitespace, Unicode, and case-only names separate even on
+case-insensitive filesystems. Pruning uses the same identifiers. Legacy
+sanitized-name thumbnails are not reused because their camera identity may be
+ambiguous; they are pruned on the next successful refresh and regenerated when
+the camera is viewed.
 
 ## Manual acceptance checks
 

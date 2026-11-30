@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../l10n/generated/app_localizations.dart';
+import '../widgets/app_logo.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
@@ -36,7 +37,7 @@ class _AboutScreenState extends State<AboutScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: <Widget>[
-            Icon(Icons.videocam, size: 96, color: theme.colorScheme.primary),
+            const Center(child: AppLogo(size: 128)),
             const SizedBox(height: 16),
             Text(
               l10n.appTitle,

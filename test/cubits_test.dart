@@ -149,32 +149,36 @@ void main() {
     },
   );
 
-  test('failed login and retry stay on their screens with an error', () async {
-    final service = FakeAccountService(initial: [account('a')]);
-    final cubit = SessionCubit(
-      accounts: service,
-      snapshots: FakeSnapshotService(),
-    );
-    await cubit.initialize();
+  test(
+    'failed addition preserves the session and retry reports errors',
+    () async {
+      final service = FakeAccountService(initial: [account('a')]);
+      final cubit = SessionCubit(
+        accounts: service,
+        snapshots: FakeSnapshotService(),
+      );
+      await cubit.initialize();
 
-    service.addError = AppErrorCode.notLoggedIn;
-    expect(
-      await cubit.signIn('http://new:1984', 'u', 'p'),
-      AppErrorCode.notLoggedIn,
-    );
-    expect(cubit.state.status, SessionStatus.login);
-    expect(cubit.state.error, AppErrorCode.notLoggedIn);
+      service.addError = AppErrorCode.notLoggedIn;
+      expect(
+        await cubit.signIn('http://new:1984', 'u', 'p'),
+        AppErrorCode.notLoggedIn,
+      );
+      expect(cubit.state.status, SessionStatus.ready);
+      expect(cubit.state.account?.id, 'a');
+      expect(cubit.state.accounts, service.accounts);
 
-    service.selectError = AppErrorCode.serverNotReachable;
-    expect(await cubit.retry(), AppErrorCode.serverNotReachable);
-    expect(cubit.state.status, SessionStatus.retry);
-    expect(cubit.state.error, AppErrorCode.serverNotReachable);
+      service.selectError = AppErrorCode.serverNotReachable;
+      expect(await cubit.retry(), AppErrorCode.serverNotReachable);
+      expect(cubit.state.status, SessionStatus.retry);
+      expect(cubit.state.error, AppErrorCode.serverNotReachable);
 
-    service.selectError = null;
-    expect(await cubit.retry(), isNull);
-    expect(cubit.state.status, SessionStatus.ready);
-    await cubit.close();
-  });
+      service.selectError = null;
+      expect(await cubit.retry(), isNull);
+      expect(cubit.state.status, SessionStatus.ready);
+      await cubit.close();
+    },
+  );
 
   test(
     'cameras load each account independently and prune removed streams',

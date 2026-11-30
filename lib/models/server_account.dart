@@ -35,5 +35,8 @@ class ServerAccount extends Equatable {
   }
 
   @override
-  List<Object?> get props => <Object?>[id, url, username];
+  List<Object?> get props => <Object?>[id, url, username, password];
+
+  @override
+  bool get stringify => false;
 }
