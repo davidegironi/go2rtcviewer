@@ -1,0 +1,152 @@
+/// WebRTC camera view: one connection at a time, swipe navigation inside the
+/// current account and snapshot capture before every switch/leave.
+library;
+
+import 'dart:async';
+import 'dart:developer' as developer;
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+
+import '../../models/camera.dart';
+import '../../services/account_service.dart';
+import '../../services/snapshot_service.dart';
+import '../../services/webrtc_service.dart';
+import '../../state/settings/settings_cubit.dart';
+import '../../utils/constants.dart';
+
+part 'viewer_state.dart';
+
+class ViewerCubit extends Cubit<ViewerState> {
+  ViewerCubit({
+    required this.webrtc,
+    required this.accounts,
+    required this.snapshots,
+    required this.settings,
+  }) : super(ViewerState(aspectRatio: settings.state.aspectRatio)) {
+    _settingsSubscription = settings.stream.listen((value) {
+      if (!isClosed) {
+        emit(state.copyWith(aspectRatio: value.aspectRatio));
+      }
+    });
+  }
+
+  final WebRTCService webrtc;
+  final AccountService accounts;
+  final SnapshotService snapshots;
+  final SettingsCubit settings;
+
+  StreamSubscription<dynamic>? _settingsSubscription;
+  List<Camera> _cameras = <Camera>[];
+  int _index = 0;
+
+  RTCVideoRenderer get renderer => webrtc.renderer;
+
+  Camera? get current =>
+      (_index >= 0 && _index < _cameras.length) ? _cameras[_index] : null;
+
+  Future<void> open(List<Camera> cameras, int index) async {
+    _cameras = cameras;
+    await _show(index, captureCurrent: false);
+  }
+
+  Future<void> next() => _show(_index + 1);
+
+  Future<void> previous() => _show(_index - 1);
+
+  Future<void> _show(int index, {bool captureCurrent = true}) async {
+    if (index < 0 || index >= _cameras.length) return;
+    final camera = _cameras[index];
+    final account = accounts.byId(camera.accountId);
+    if (account == null) return;
+
+    final previousCamera = current;
+    final previousAccount = previousCamera == null
+        ? null
+        : accounts.byId(previousCamera.accountId);
+    if (captureCurrent &&
+        webrtc.isConnected &&
+        previousCamera != null &&
+        previousAccount != null) {
+      await webrtc.capture(previousAccount, previousCamera.name);
+    }
+
+    _index = index;
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        status: ViewerStatus.connecting,
+        error: null,
+        index: index,
+        total: _cameras.length,
+        aspectRatio: settings.state.aspectRatio,
+      ),
+    );
+
+    try {
+      await webrtc.connect(account, camera.name);
+      if (!isClosed) {
+        emit(state.copyWith(status: ViewerStatus.playing));
+      }
+    } on WebRTCFailure catch (failure) {
+      developer.log(
+        'WebRTC connection failed with code: ${failure.code}',
+        name: 'ViewerCubit',
+      );
+      if (!isClosed) {
+        emit(state.copyWith(status: ViewerStatus.failure, error: failure.code));
+      }
+    } catch (error, stackTrace) {
+      developer.log(
+        'WebRTC connection threw ${error.runtimeType}: $error',
+        name: 'ViewerCubit',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            status: ViewerStatus.failure,
+            error: AppErrorCode.webrtcFailed,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> retry() => _show(_index, captureCurrent: false);
+
+  Future<void> capture() async {
+    final camera = current;
+    final account = camera == null ? null : accounts.byId(camera.accountId);
+    if (camera == null || account == null) return;
+    await webrtc.capture(account, camera.name);
+    if (!isClosed) {
+      emit(state.copyWith(snapshotVersion: state.snapshotVersion + 1));
+    }
+  }
+
+  // Called when leaving the view: save the last frame and release resources.
+  // The cubit itself stays open so it can be reused by the next camera view.
+  Future<void> leave() async {
+    final camera = current;
+    final account = camera == null ? null : accounts.byId(camera.accountId);
+    if (camera != null && account != null && webrtc.isConnected) {
+      await webrtc.capture(account, camera.name);
+    }
+    await webrtc.stop();
+    _cameras = <Camera>[];
+    _index = 0;
+    if (!isClosed) {
+      emit(ViewerState(aspectRatio: settings.state.aspectRatio));
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    await leave();
+    await _settingsSubscription?.cancel();
+    await super.close();
+  }
+}

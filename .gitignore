@@ -50,3 +50,5 @@ app.*.map.json
 # Excluded
 _reference/
 _llm/
+test_account.txt
+_llm/test_account.txt

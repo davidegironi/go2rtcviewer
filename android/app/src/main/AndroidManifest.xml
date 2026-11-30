@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application
-        android:label="go2rtcviewer"
+        android:label="Go2RTC Viewer"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
