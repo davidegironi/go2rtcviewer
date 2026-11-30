@@ -1,4 +1,4 @@
-/// Global preferences: aspect ratio, language, theme and camera filter.
+/// Global preferences: aspect ratio, language, theme and camera presentation.
 library;
 
 import 'package:equatable/equatable.dart';
@@ -8,6 +8,8 @@ import '../utils/constants.dart';
 
 enum LanguageMode { system, overrideApp }
 
+enum CameraViewMode { list, smallTiles, mediumTiles, largeTiles }
+
 class AppSettings extends Equatable {
   const AppSettings({
     this.aspectRatio = AppAspectRatioMode.keep,
@@ -15,6 +17,8 @@ class AppSettings extends Equatable {
     this.languageCode,
     this.cameraFilter = '',
     this.themeMode = ThemeMode.system,
+    this.cameraViewMode = CameraViewMode.list,
+    this.audioEnabled = true,
   });
 
   final AppAspectRatioMode aspectRatio;
@@ -22,6 +26,8 @@ class AppSettings extends Equatable {
   final String? languageCode;
   final String cameraFilter;
   final ThemeMode themeMode;
+  final CameraViewMode cameraViewMode;
+  final bool audioEnabled;
 
   AppSettings copyWith({
     AppAspectRatioMode? aspectRatio,
@@ -30,6 +36,8 @@ class AppSettings extends Equatable {
     bool clearLanguageCode = false,
     String? cameraFilter,
     ThemeMode? themeMode,
+    CameraViewMode? cameraViewMode,
+    bool? audioEnabled,
   }) => AppSettings(
     aspectRatio: aspectRatio ?? this.aspectRatio,
     languageMode: languageMode ?? this.languageMode,
@@ -38,6 +46,8 @@ class AppSettings extends Equatable {
         : (languageCode ?? this.languageCode),
     cameraFilter: cameraFilter ?? this.cameraFilter,
     themeMode: themeMode ?? this.themeMode,
+    cameraViewMode: cameraViewMode ?? this.cameraViewMode,
+    audioEnabled: audioEnabled ?? this.audioEnabled,
   );
 
   @override
@@ -47,5 +57,7 @@ class AppSettings extends Equatable {
     languageCode,
     cameraFilter,
     themeMode,
+    cameraViewMode,
+    audioEnabled,
   ];
 }

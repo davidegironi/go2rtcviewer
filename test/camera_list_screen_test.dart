@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -17,6 +18,8 @@ import 'package:go2rtcviewer/state/viewer/viewer_cubit.dart';
 import 'package:go2rtcviewer/utils/dio_utils.dart';
 import 'package:go2rtcviewer/utils/constants.dart';
 import 'package:go2rtcviewer/widgets/camera_list_item.dart';
+import 'package:go2rtcviewer/widgets/account_camera_group.dart';
+import 'package:go2rtcviewer/widgets/camera_snapshot.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image/image.dart' as img;
@@ -37,6 +40,131 @@ class TestViewerCubit extends ViewerCubit {
 }
 
 void main() {
+  testWidgets(
+    'tiles adapt to width and size, open cameras and disable offline',
+    (tester) async {
+      const cameraItems = [
+        Camera(
+          name:
+              'Entrance with a very long camera name that must be truncated '
+              'without increasing the tile height',
+          accountId: 'a',
+        ),
+        Camera(name: 'Kitchen', accountId: 'a'),
+        Camera(name: 'Garage', accountId: 'a'),
+        Camera(name: 'Garden', accountId: 'a'),
+      ];
+      int? opened;
+      Future<void> show(
+        CameraViewMode mode, {
+        double width = 780,
+        bool connected = true,
+        double textScale = 1,
+      }) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: width,
+                    child: MediaQuery(
+                      data: MediaQueryData(
+                        textScaler: TextScaler.linear(textScale),
+                      ),
+                      child: AccountCameraGroup(
+                        account: account('a'),
+                        state: CamerasState(
+                          statuses: {
+                            'a': CameraLoadStatus(
+                              connected
+                                  ? AppAccountStatus.ok
+                                  : AppAccountStatus.noConnection,
+                            ),
+                          },
+                        ),
+                        cameras: cameraItems,
+                        snapshots: SnapshotService(),
+                        viewMode: mode,
+                        onOpen: (index) => opened = index,
+                        onRetry: () {},
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      void expectSingleLineTiles() {
+        final first = find.byType(CameraListItem).at(0);
+        final second = find.byType(CameraListItem).at(1);
+        expect(tester.getSize(first).height, tester.getSize(second).height);
+        final title = find.text(cameraItems.first.name);
+        expect(tester.widget<Text>(title).maxLines, 1);
+        expect(tester.widget<Text>(title).overflow, TextOverflow.ellipsis);
+        expect(
+          tester.renderObject<RenderParagraph>(title).didExceedMaxLines,
+          isTrue,
+        );
+      }
+
+      final widths = <double>[];
+      for (final mode in [
+        CameraViewMode.smallTiles,
+        CameraViewMode.mediumTiles,
+        CameraViewMode.largeTiles,
+      ]) {
+        await show(mode);
+        expectSingleLineTiles();
+        final first = find.byType(CameraListItem).at(0);
+        final second = find.byType(CameraListItem).at(1);
+        widths.add(tester.getSize(first).width);
+        expect(tester.getTopLeft(first).dy, tester.getTopLeft(second).dy);
+        expect(
+          tester.getTopLeft(second).dx,
+          greaterThan(tester.getTopLeft(first).dx),
+        );
+        final preview = find.descendant(
+          of: first,
+          matching: find.byType(CameraSnapshot),
+        );
+        final size = tester.getSize(preview);
+        expect(size.width / size.height, closeTo(16 / 9, 0.001));
+        await tester.tap(find.text('Kitchen'));
+        expect(opened, 1);
+        expect(tester.takeException(), isNull);
+      }
+      expect(widths[0], lessThan(widths[1]));
+      expect(widths[1], lessThan(widths[2]));
+
+      await show(CameraViewMode.smallTiles, width: 340);
+      expect(
+        tester.getTopLeft(find.byType(CameraListItem).at(0)).dy,
+        tester.getTopLeft(find.byType(CameraListItem).at(1)).dy,
+      );
+      await show(CameraViewMode.largeTiles, width: 340, textScale: 2);
+      expectSingleLineTiles();
+      expect(
+        tester.getTopLeft(find.byType(CameraListItem).at(1)).dy,
+        greaterThan(tester.getTopLeft(find.byType(CameraListItem).at(0)).dy),
+      );
+      expect(tester.takeException(), isNull);
+
+      opened = null;
+      await show(CameraViewMode.smallTiles, connected: false);
+      await tester.tap(find.text('Kitchen'));
+      expect(opened, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets(
     'dashboard restores and applies the filter across servers and opens matches',
     (tester) async {
@@ -123,6 +251,13 @@ void main() {
         lessThan(tester.getTopLeft(find.text('http://a.local:1984')).dy),
       );
 
+      await settings.setCameraViewMode(CameraViewMode.smallTiles);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<CameraListItem>(find.byType(CameraListItem).first).tile,
+        isTrue,
+      );
+      expect(find.text('Kitchen'), findsNothing);
       await tester.tap(find.text('Side Entrance'));
       await tester.pumpAndSettle();
       expect(opened!.index, 0);
@@ -141,6 +276,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(go2rtc.requests, ['a', 'b']);
       expect(find.byType(Image), findsOneWidget);
+      expect(tester.widget<Image>(find.byType(Image)).fit, BoxFit.contain);
+      await settings.setCameraViewMode(CameraViewMode.list);
+      await tester.pumpAndSettle();
 
       go2rtc.results['a'] = const DioUtilsResponse(
         error: AppErrorCode.noInternet,

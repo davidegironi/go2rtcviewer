@@ -80,6 +80,25 @@ void main() {
     expect(find.text('Stretch'), findsNothing);
     expect(find.text('System default'), findsOneWidget);
 
+    for (final entry in {
+      'Small tiles': CameraViewMode.smallTiles,
+      'Medium tiles': CameraViewMode.mediumTiles,
+      'Large tiles': CameraViewMode.largeTiles,
+      'List': CameraViewMode.list,
+    }.entries) {
+      await tester.tap(find.text('Camera view'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SimpleDialog),
+          matching: find.text(entry.key),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(entry.key), findsOneWidget);
+      expect((await service.load()).cameraViewMode, entry.value);
+    }
+
     await tester.tap(find.text('Aspect ratio'));
     await tester.pumpAndSettle();
     expect(

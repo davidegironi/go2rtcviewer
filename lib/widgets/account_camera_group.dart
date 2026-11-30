@@ -1,9 +1,12 @@
 /// One Go2RTC account section inside the camera list.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
+import '../models/app_settings.dart';
 import '../models/camera.dart';
 import '../models/server_account.dart';
 import '../services/snapshot_service.dart';
@@ -22,6 +25,7 @@ class AccountCameraGroup extends StatelessWidget {
     required this.onOpen,
     required this.onRetry,
     this.emptyMessage,
+    this.viewMode = CameraViewMode.list,
   });
 
   final ServerAccount account;
@@ -31,6 +35,16 @@ class AccountCameraGroup extends StatelessWidget {
   final void Function(int index) onOpen;
   final VoidCallback onRetry;
   final String? emptyMessage;
+  final CameraViewMode viewMode;
+
+  Widget _cameraItem(int index, CameraLoadStatus status) => CameraListItem(
+    camera: cameras[index],
+    snapshotFile: snapshots.isSupported
+        ? snapshots.fileFor(account.id, cameras[index].name)
+        : null,
+    onTap: status.status == AppAccountStatus.ok ? () => onOpen(index) : null,
+    tile: viewMode != CameraViewMode.list,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -78,17 +92,35 @@ class AccountCameraGroup extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Text(emptyMessage ?? l10n.noStreams),
           )
-        else
-          for (var i = 0; i < cameras.length; i++)
-            CameraListItem(
-              camera: cameras[i],
-              snapshotFile: snapshots.isSupported
-                  ? snapshots.fileFor(account.id, cameras[i].name)
-                  : null,
-              onTap: status.status == AppAccountStatus.ok
-                  ? () => onOpen(i)
-                  : null,
-            ),
+        else if (viewMode == CameraViewMode.list)
+          for (var i = 0; i < cameras.length; i++) _cameraItem(i, status)
+        else if (cameras.isNotEmpty)
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final targetWidth = switch (viewMode) {
+                CameraViewMode.smallTiles => 160.0,
+                CameraViewMode.mediumTiles => 240.0,
+                CameraViewMode.largeTiles => 360.0,
+                CameraViewMode.list => 160.0,
+              };
+              const spacing = 8.0;
+              final columns = math.max(
+                1,
+                ((constraints.maxWidth + spacing) / (targetWidth + spacing))
+                    .floor(),
+              );
+              final width =
+                  (constraints.maxWidth - spacing * (columns - 1)) / columns;
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: <Widget>[
+                  for (var i = 0; i < cameras.length; i++)
+                    SizedBox(width: width, child: _cameraItem(i, status)),
+                ],
+              );
+            },
+          ),
         const SizedBox(height: 8),
       ],
     );

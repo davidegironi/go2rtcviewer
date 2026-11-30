@@ -6,10 +6,16 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 class CameraSnapshot extends StatelessWidget {
-  const CameraSnapshot({super.key, required this.file, this.placeholder});
+  const CameraSnapshot({
+    super.key,
+    required this.file,
+    this.placeholder,
+    this.expanded = false,
+  });
 
   final File? file;
   final Widget? placeholder;
+  final bool expanded;
 
   @override
   Widget build(BuildContext context) {
@@ -17,12 +23,12 @@ class CameraSnapshot extends StatelessWidget {
     if (image != null && image.existsSync()) {
       return ClipRect(
         child: SizedBox(
-          width: SnapshotSize.width,
-          height: SnapshotSize.height,
+          width: expanded ? double.infinity : SnapshotSize.width,
+          height: expanded ? double.infinity : SnapshotSize.height,
           child: Image(
             key: ValueKey(image.lastModifiedSync()),
             image: FileImage(image),
-            fit: BoxFit.cover,
+            fit: expanded ? BoxFit.contain : BoxFit.cover,
           ),
         ),
       );

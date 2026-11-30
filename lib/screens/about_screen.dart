@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../l10n/generated/app_localizations.dart';
-import '../widgets/app_drawer.dart';
 
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
@@ -32,11 +31,7 @@ class _AboutScreenState extends State<AboutScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      endDrawer: const AppDrawer(),
-      appBar: AppBar(
-        title: Text(l10n.aboutTitle),
-        actions: const <Widget>[MenuButton()],
-      ),
+      appBar: AppBar(title: Text(l10n.aboutTitle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),

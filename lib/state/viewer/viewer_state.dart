@@ -10,6 +10,8 @@ class ViewerState extends Equatable {
     this.total = 0,
     required this.aspectRatio,
     this.snapshotVersion = 0,
+    this.hasAudio = false,
+    this.audioEnabled = true,
   });
 
   final ViewerStatus status;
@@ -18,6 +20,8 @@ class ViewerState extends Equatable {
   final int total;
   final AppAspectRatioMode aspectRatio;
   final int snapshotVersion;
+  final bool hasAudio;
+  final bool audioEnabled;
 
   ViewerState copyWith({
     ViewerStatus? status,
@@ -27,6 +31,8 @@ class ViewerState extends Equatable {
     int? total,
     AppAspectRatioMode? aspectRatio,
     int? snapshotVersion,
+    bool? hasAudio,
+    bool? audioEnabled,
   }) => ViewerState(
     status: status ?? this.status,
     error: clearError ? null : (error ?? this.error),
@@ -34,6 +40,8 @@ class ViewerState extends Equatable {
     total: total ?? this.total,
     aspectRatio: aspectRatio ?? this.aspectRatio,
     snapshotVersion: snapshotVersion ?? this.snapshotVersion,
+    hasAudio: hasAudio ?? this.hasAudio,
+    audioEnabled: audioEnabled ?? this.audioEnabled,
   );
 
   @override
@@ -44,5 +52,7 @@ class ViewerState extends Equatable {
     total,
     aspectRatio,
     snapshotVersion,
+    hasAudio,
+    audioEnabled,
   ];
 }

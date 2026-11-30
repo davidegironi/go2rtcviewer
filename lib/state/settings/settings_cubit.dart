@@ -1,4 +1,4 @@
-/// Global settings: aspect ratio, language, theme and camera filter.
+/// Global settings: aspect ratio, language, theme and camera presentation.
 library;
 
 import 'dart:ui';
@@ -50,6 +50,18 @@ class SettingsCubit extends Cubit<AppSettings> {
     final updated = state.copyWith(themeMode: mode);
     emit(updated);
     await service.save(updated);
+  }
+
+  Future<void> setCameraViewMode(CameraViewMode mode) async {
+    final updated = state.copyWith(cameraViewMode: mode);
+    emit(updated);
+    await service.save(updated);
+  }
+
+  Future<void> setAudioEnabled(bool enabled) async {
+    final updated = state.copyWith(audioEnabled: enabled);
+    await service.save(updated);
+    emit(updated);
   }
 
   Future<void> setSystemLanguage() async {

@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 import '../models/server_account.dart';
@@ -21,6 +22,18 @@ class WebRTCService {
   RTCPeerConnection? _peer;
   RTCVideoRenderer? _renderer;
   MediaStreamTrack? _videoTrack;
+  RTCVideoRenderer? _audioRenderer;
+  final List<MediaStreamTrack> _audioTracks = <MediaStreamTrack>[];
+  bool _audioEnabled = true;
+
+  void Function(bool available)? onAudioAvailableChanged;
+
+  void setAudioEnabled(bool enabled) {
+    _audioEnabled = enabled;
+    for (final track in _audioTracks) {
+      track.enabled = enabled;
+    }
+  }
 
   RTCVideoRenderer get renderer => _renderer ??= RTCVideoRenderer();
   bool get isConnected => _peer != null;
@@ -31,19 +44,21 @@ class WebRTCService {
 
     final videoRenderer = renderer;
     await videoRenderer.initialize();
+    // Native WebRTC plays remote audio directly; web needs an audio element.
+    final audioRenderer = kIsWeb ? RTCVideoRenderer() : null;
+    _audioRenderer = audioRenderer;
+    await audioRenderer?.initialize();
 
-    final peer = await createPeerConnection(
-      <String, dynamic>{
-        'iceServers': <Map<String, dynamic>>[
-          <String, dynamic>{
-            'urls': <String>[
-              'stun:stun.cloudflare.com:3478',
-              'stun:stun.l.google.com:19302',
-            ],
-          },
-        ],
-      },
-    );
+    final peer = await createPeerConnection(<String, dynamic>{
+      'iceServers': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'urls': <String>[
+            'stun:stun.cloudflare.com:3478',
+            'stun:stun.l.google.com:19302',
+          ],
+        },
+      ],
+    });
     _peer = peer;
     final iceCandidatesReady = Completer<void>();
     peer.onIceConnectionState = (state) {
@@ -76,23 +91,53 @@ class WebRTCService {
         iceCandidatesReady.complete();
       }
     };
-    RTCTrackEvent? videoEvent;
+    final pendingTracks = <RTCTrackEvent>[];
     var remoteDescriptionSet = false;
-    Future<void> attachVideo(RTCTrackEvent event) async {
-      for (final stream in event.streams) {
-        await videoRenderer.setSrcObject(
-          stream: stream,
-          trackId: event.track.id,
-        );
+    Future<void> attachTrack(RTCTrackEvent event) async {
+      if (_peer != peer) return;
+      if (event.track.kind == 'video') {
+        for (final stream in event.streams) {
+          await videoRenderer.setSrcObject(
+            stream: stream,
+            trackId: event.track.id,
+          );
+          // A separate web renderer handles audio, including separate streams.
+          if (kIsWeb) videoRenderer.muted = true;
+        }
+      } else if (event.track.kind == 'audio') {
+        for (final stream in event.streams) {
+          await audioRenderer?.setSrcObject(
+            stream: stream,
+            trackId: event.track.id,
+          );
+        }
+        if (_peer == peer) onAudioAvailableChanged?.call(true);
       }
     }
 
     peer.onTrack = (RTCTrackEvent event) {
-      if (event.track.kind != 'video') return;
-      _videoTrack = event.track;
-      videoEvent = event;
+      if (_peer != peer) return;
+      if (event.track.kind == 'video') {
+        _videoTrack = event.track;
+      } else if (event.track.kind == 'audio') {
+        event.track.enabled = _audioEnabled;
+        _audioTracks.add(event.track);
+      } else {
+        return;
+      }
       if (remoteDescriptionSet) {
-        unawaited(attachVideo(event));
+        unawaited(
+          attachTrack(event).catchError((Object error, StackTrace stack) {
+            developer.log(
+              'Unable to attach remote ${event.track.kind} track',
+              name: 'WebRTC',
+              error: error,
+              stackTrace: stack,
+            );
+          }),
+        );
+      } else {
+        pendingTracks.add(event);
       }
     };
 
@@ -106,6 +151,10 @@ class WebRTCService {
 
     await peer.addTransceiver(
       kind: RTCRtpMediaType.RTCRtpMediaTypeVideo,
+      init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
+    );
+    await peer.addTransceiver(
+      kind: RTCRtpMediaType.RTCRtpMediaTypeAudio,
       init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
     );
     final offer = await peer.createOffer();
@@ -162,9 +211,8 @@ class WebRTCService {
     }
     // Windows registers native remote streams before setRemoteDescription completes.
     remoteDescriptionSet = true;
-    final event = videoEvent;
-    if (event != null) {
-      await attachVideo(event);
+    for (final event in pendingTracks) {
+      await attachTrack(event);
     }
   }
 
@@ -223,10 +271,39 @@ class WebRTCService {
   Future<void> stop() async {
     final peer = _peer;
     final videoRenderer = _renderer;
+    final audioRenderer = _audioRenderer;
+    for (final track in _audioTracks) {
+      track.enabled = false;
+    }
+    _audioTracks.clear();
+    onAudioAvailableChanged?.call(false);
+    _audioRenderer = null;
     _peer = null;
     _videoTrack = null;
     _renderer = null;
-    if (peer == null && videoRenderer == null) return;
+    if (peer == null && videoRenderer == null && audioRenderer == null) return;
+    if (audioRenderer != null) {
+      try {
+        await audioRenderer.setSrcObject();
+      } catch (error, stackTrace) {
+        developer.log(
+          'Unable to detach remote audio',
+          name: 'WebRTC',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+      try {
+        await audioRenderer.dispose();
+      } catch (error, stackTrace) {
+        developer.log(
+          'Unable to dispose remote audio renderer',
+          name: 'WebRTC',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+    }
     try {
       await videoRenderer?.setSrcObject();
     } catch (_) {}

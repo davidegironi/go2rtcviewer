@@ -22,9 +22,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Независимый проект. Не является официальным приложением Go2RTC.';
 
   @override
-  String get menuCameras => 'Камеры';
-
-  @override
   String get menuAccounts => 'Учётные записи';
 
   @override
@@ -38,9 +35,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get loginTitle => 'Подключение к Go2RTC';
-
-  @override
-  String get loginAddTitle => 'Добавить учётную запись';
 
   @override
   String get serverUrl => 'URL сервера';
@@ -92,9 +86,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutTitle => 'О приложении';
 
   @override
-  String get addAccount => 'Добавить учётную запись';
-
-  @override
   String get selectAccount => 'Выбрать';
 
   @override
@@ -135,6 +126,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get streamLoading => 'Подключение к потоку...';
 
   @override
+  String get muteAudio => 'Выключить звук';
+
+  @override
+  String get enableAudio => 'Включить звук';
+
+  @override
+  String get audioUnavailable => 'Совместимый звук недоступен';
+
+  @override
+  String get audioSaveFailed =>
+      'Не удалось сохранить настройку звука. Повторите попытку.';
+
+  @override
   String get streamError => 'Не удалось показать этот поток';
 
   @override
@@ -153,6 +157,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get theme => 'Тема';
+
+  @override
+  String get cameraView => 'Вид камер';
+
+  @override
+  String get cameraViewList => 'Список';
+
+  @override
+  String get cameraViewSmallTiles => 'Мелкие плитки';
+
+  @override
+  String get cameraViewMediumTiles => 'Средние плитки';
+
+  @override
+  String get cameraViewLargeTiles => 'Крупные плитки';
 
   @override
   String get themeSystem => 'Как в системе';
@@ -182,9 +201,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageSystem => 'Язык системы';
 
   @override
-  String get languageOverride => 'Вручную';
-
-  @override
   String get languageEn => 'English';
 
   @override
@@ -205,16 +221,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get repository => 'Репозиторий проекта';
-
-  @override
   String get license => 'Информация о лицензии доступна в репозитории проекта.';
-
-  @override
-  String get accountAdded => 'Учётная запись добавлена';
-
-  @override
-  String get accountRemoved => 'Учётная запись удалена';
 
   @override
   String get invalidUrl =>

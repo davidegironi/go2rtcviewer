@@ -1,4 +1,4 @@
-/// Global settings: aspect ratio, language and theme selection.
+/// Global settings: camera view, aspect ratio, language and theme selection.
 library;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,7 +8,6 @@ import '../l10n/generated/app_localizations.dart';
 import '../models/app_settings.dart';
 import '../state/settings/settings_cubit.dart';
 import '../utils/constants.dart';
-import '../widgets/app_drawer.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -19,16 +18,29 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      endDrawer: const AppDrawer(),
-      appBar: AppBar(
-        title: Text(l10n.settingsTitle),
-        actions: const <Widget>[MenuButton()],
-      ),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: SafeArea(
         child: BlocBuilder<SettingsCubit, AppSettings>(
           builder: (context, settings) => ListView(
             padding: const EdgeInsets.symmetric(vertical: 8),
             children: <Widget>[
+              ListTile(
+                title: Text(l10n.cameraView),
+                subtitle: Text(_cameraViewLabel(l10n, settings.cameraViewMode)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  final cubit = context.read<SettingsCubit>();
+                  final value = await _choose(
+                    context,
+                    title: l10n.cameraView,
+                    values: CameraViewMode.values,
+                    selected: settings.cameraViewMode,
+                    label: (mode) => _cameraViewLabel(l10n, mode),
+                  );
+                  if (value != null) await cubit.setCameraViewMode(value);
+                },
+              ),
+              const Divider(),
               ListTile(
                 title: Text(l10n.theme),
                 subtitle: Text(_themeLabel(l10n, settings.themeMode)),
@@ -129,6 +141,14 @@ class SettingsScreen extends StatelessWidget {
         AppAspectRatioMode.keep => l10n.aspectKeep,
         AppAspectRatioMode.cover => l10n.aspectCover,
         AppAspectRatioMode.stretch => l10n.aspectStretch,
+      };
+
+  static String _cameraViewLabel(AppLocalizations l10n, CameraViewMode mode) =>
+      switch (mode) {
+        CameraViewMode.list => l10n.cameraViewList,
+        CameraViewMode.smallTiles => l10n.cameraViewSmallTiles,
+        CameraViewMode.mediumTiles => l10n.cameraViewMediumTiles,
+        CameraViewMode.largeTiles => l10n.cameraViewLargeTiles,
       };
 
   static String _themeLabel(AppLocalizations l10n, ThemeMode mode) =>

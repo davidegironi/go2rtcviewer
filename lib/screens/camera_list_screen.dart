@@ -64,7 +64,7 @@ class _CameraListScreenState extends State<CameraListScreen> {
     return Scaffold(
       endDrawer: const AppDrawer(),
       appBar: AppBar(
-        title: Text(l10n.camerasTitle),
+        title: Text(l10n.appTitle),
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -139,6 +139,7 @@ class _CameraListScreenState extends State<CameraListScreen> {
                               state: state,
                               cameras: cameras,
                               snapshots: snapshots,
+                              viewMode: settings.cameraViewMode,
                               emptyMessage: filter.isEmpty
                                   ? null
                                   : l10n.noMatchingCameras,

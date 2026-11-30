@@ -22,6 +22,68 @@ class FakeSettingsService extends SettingsService {
 
 void main() {
   test(
+    'audio defaults on and the shared preference survives restarts',
+    () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final cubit = SettingsCubit(SettingsService());
+      await cubit.initialize();
+      addTearDown(cubit.close);
+      expect(cubit.state.audioEnabled, isTrue);
+
+      await cubit.setCameraFilter('Entrance');
+      for (final enabled in [false, true, false]) {
+        await cubit.setAudioEnabled(enabled);
+        expect(cubit.state.audioEnabled, enabled);
+        await cubit.setAspectRatio(AppAspectRatioMode.cover);
+        final restored = SettingsCubit(SettingsService());
+        await restored.initialize();
+        expect(restored.state.audioEnabled, enabled);
+        expect(restored.state.cameraFilter, 'Entrance');
+        expect(restored.state.aspectRatio, AppAspectRatioMode.cover);
+        await restored.close();
+      }
+    },
+  );
+
+  test('camera view defaults to list and persists every selection', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final cubit = SettingsCubit(SettingsService());
+    await cubit.initialize();
+    addTearDown(cubit.close);
+    expect(cubit.state.cameraViewMode, CameraViewMode.list);
+    await cubit.setCameraFilter('Entrance');
+    await cubit.setThemeMode(ThemeMode.dark);
+    await cubit.setLanguageOverride('it');
+    await cubit.setAspectRatio(AppAspectRatioMode.cover);
+
+    final changes = <CameraViewMode>[];
+    final subscription = cubit.stream.listen(
+      (settings) => changes.add(settings.cameraViewMode),
+    );
+    addTearDown(subscription.cancel);
+    for (final mode in [
+      CameraViewMode.smallTiles,
+      CameraViewMode.mediumTiles,
+      CameraViewMode.largeTiles,
+      CameraViewMode.list,
+    ]) {
+      await cubit.setCameraViewMode(mode);
+      final restored = await SettingsService().load();
+      expect(restored.cameraViewMode, mode);
+      expect(restored.cameraFilter, 'Entrance');
+      expect(restored.themeMode, ThemeMode.dark);
+      expect(restored.languageCode, 'it');
+      expect(restored.aspectRatio, AppAspectRatioMode.cover);
+    }
+    expect(changes, [
+      CameraViewMode.smallTiles,
+      CameraViewMode.mediumTiles,
+      CameraViewMode.largeTiles,
+      CameraViewMode.list,
+    ]);
+  });
+
+  test(
     'theme defaults to system and persists without changing other settings',
     () async {
       SharedPreferences.setMockInitialValues(<String, Object>{});

@@ -1,4 +1,4 @@
-/// Navigation drawer opened by the hamburger button in the top-right corner.
+/// Main-screen drawer opened by the top-right hamburger button.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -30,31 +30,18 @@ class AppDrawer extends StatelessWidget {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.videocam_outlined),
-              title: Text(l10n.menuCameras),
-              selected:
-                  ModalRoute.of(context)?.settings.name == AppRoutes.cameraList,
-              onTap: () => _go(context, AppRoutes.cameraList),
-            ),
-            ListTile(
               leading: const Icon(Icons.account_circle_outlined),
               title: Text(l10n.menuAccounts),
-              selected:
-                  ModalRoute.of(context)?.settings.name == AppRoutes.accounts,
               onTap: () => _go(context, AppRoutes.accounts),
             ),
             ListTile(
               leading: const Icon(Icons.settings_outlined),
               title: Text(l10n.menuSettings),
-              selected:
-                  ModalRoute.of(context)?.settings.name == AppRoutes.settings,
               onTap: () => _go(context, AppRoutes.settings),
             ),
             ListTile(
               leading: const Icon(Icons.info_outline),
               title: Text(l10n.menuAbout),
-              selected:
-                  ModalRoute.of(context)?.settings.name == AppRoutes.about,
               onTap: () => _go(context, AppRoutes.about),
             ),
           ],
@@ -65,20 +52,8 @@ class AppDrawer extends StatelessWidget {
 
   static void _go(BuildContext context, String route) {
     final navigator = Navigator.of(context);
-    final current = ModalRoute.of(context)?.settings.name;
     navigator.pop(); // close the drawer
-
-    if (route == AppRoutes.cameraList) {
-      navigator.popUntil((route) => route.isFirst);
-      return;
-    }
-    if (current == route) return;
-    if (current == AppRoutes.cameraView) {
-      // Popping the video route releases the WebRTC connection via PopScope.
-      navigator.popAndPushNamed(route);
-    } else {
-      navigator.pushNamed(route);
-    }
+    navigator.pushNamed(route);
   }
 }
 

@@ -2,13 +2,26 @@
 
 A new Flutter project.
 
+## Navigation
+
+The hamburger menu is available only on the main camera dashboard and contains
+Accounts, Settings and About. Other screens use the back button to return;
+the menu has no redundant Cameras entry.
+
 ## Camera dashboard
 
+The home dashboard uses the app name, Go2RTC Viewer, as its title.
 The text filter above the server groups matches any part of a camera name,
 ignoring case, across all configured servers. It is saved automatically and
 restored when the app opens; clear the text to show all cameras again.
 Server headers show the URL and connection status without the username.
 Cameras without a saved snapshot show a no-photography icon.
+Camera view can be set to List (the default), Small tiles, Medium tiles or
+Large tiles. Tiles show a snapshot above the camera name, preserve image
+proportions without cropping, and adapt their column count to the available
+width. Tile names stay on one line and truncate with an ellipsis to keep tile
+heights consistent. Account grouping, filtering, refresh and tap-to-open work in every view;
+tiles display saved snapshots, not simultaneous live streams.
 The dashboard refreshes at startup, with the refresh button, or by pulling down
 on the list (even when it fits on screen). Returning from video only updates
 local snapshots, without reconnecting accounts or reloading the camera list.
@@ -18,13 +31,25 @@ Removing an account also deletes its saved camera list.
 
 ## Settings
 
-Each setting shows its current value. Tap the theme, aspect ratio or language row to
+Each setting shows its current value. Tap the camera view, theme, aspect ratio or language row to
 choose a replacement; dismissing the chooser leaves the value unchanged.
+The camera view selection takes effect immediately and is restored on the next launch.
 Theme choices are System default, Dark and Light. System default follows device
 appearance changes; an explicit choice takes effect immediately and is restored
 on the next launch.
 The system language is read through Flutter's platform dispatcher, so startup
 also works in browsers without calling the unsupported `dart:io` locale API.
+
+## Camera audio
+
+The speaker button at the top right of the camera viewer toggles listening.
+Audio is on by default. The last choice is shared by all cameras and saved
+across app restarts, including when switching to a camera without audio.
+The button is disabled unless WebRTC negotiates an incoming audio track;
+missing or unsupported audio does not prevent video playback. Codec support
+depends on the platform and the go2rtc stream; no automatic transcoding or
+microphone capture is added. Browsers may require user interaction before
+allowing audible autoplay. Leaving or switching cameras stops the old audio.
 
 ## WebRTC platforms
 

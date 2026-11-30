@@ -23,9 +23,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Independent project. Not an official Go2RTC application.';
 
   @override
-  String get menuCameras => 'Cameras';
-
-  @override
   String get menuAccounts => 'Accounts';
 
   @override
@@ -39,9 +36,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginTitle => 'Connect to Go2RTC';
-
-  @override
-  String get loginAddTitle => 'Add account';
 
   @override
   String get serverUrl => 'Server URL';
@@ -93,9 +87,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutTitle => 'About';
 
   @override
-  String get addAccount => 'Add account';
-
-  @override
   String get selectAccount => 'Select';
 
   @override
@@ -136,6 +127,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get streamLoading => 'Connecting to the stream...';
 
   @override
+  String get muteAudio => 'Mute audio';
+
+  @override
+  String get enableAudio => 'Enable audio';
+
+  @override
+  String get audioUnavailable => 'No compatible audio available';
+
+  @override
+  String get audioSaveFailed =>
+      'Could not save the audio preference. Please try again.';
+
+  @override
   String get streamError => 'Unable to display this stream';
 
   @override
@@ -154,6 +158,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get theme => 'Theme';
+
+  @override
+  String get cameraView => 'Camera view';
+
+  @override
+  String get cameraViewList => 'List';
+
+  @override
+  String get cameraViewSmallTiles => 'Small tiles';
+
+  @override
+  String get cameraViewMediumTiles => 'Medium tiles';
+
+  @override
+  String get cameraViewLargeTiles => 'Large tiles';
 
   @override
   String get themeSystem => 'System default';
@@ -183,9 +202,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageSystem => 'System default';
 
   @override
-  String get languageOverride => 'Override';
-
-  @override
   String get languageEn => 'English';
 
   @override
@@ -206,17 +222,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get repository => 'Project repository';
-
-  @override
   String get license =>
       'License information is available in the project repository.';
-
-  @override
-  String get accountAdded => 'Account added';
-
-  @override
-  String get accountRemoved => 'Account removed';
 
   @override
   String get invalidUrl =>

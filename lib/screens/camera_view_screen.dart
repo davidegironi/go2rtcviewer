@@ -11,7 +11,6 @@ import '../models/camera.dart';
 import '../state/viewer/viewer_cubit.dart';
 import '../utils/constants.dart';
 import '../utils/error_messages.dart';
-import '../widgets/app_drawer.dart';
 
 class CameraViewArguments extends Equatable {
   const CameraViewArguments({required this.cameras, required this.index});
@@ -38,18 +37,17 @@ class _CameraViewScreenState extends State<CameraViewScreen>
     with WidgetsBindingObserver {
   bool _started = false;
   bool _closed = false;
+  late final ViewerCubit _viewer;
 
   @override
   void initState() {
     super.initState();
+    _viewer = context.read<ViewerCubit>();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_started && mounted) {
         _started = true;
-        context.read<ViewerCubit>().open(
-          widget.args.cameras,
-          widget.args.index,
-        );
+        _viewer.open(widget.args.cameras, widget.args.index);
       }
     });
   }
@@ -58,14 +56,14 @@ class _CameraViewScreenState extends State<CameraViewScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
-      context.read<ViewerCubit>().capture();
+      _viewer.capture();
     }
   }
 
   Future<void> _close() async {
     if (_closed) return;
     _closed = true;
-    await context.read<ViewerCubit>().leave();
+    await _viewer.leave();
   }
 
   @override
@@ -83,7 +81,6 @@ class _CameraViewScreenState extends State<CameraViewScreen>
         if (didPop) _close();
       },
       child: Scaffold(
-        endDrawer: const AppDrawer(),
         appBar: AppBar(
           title: BlocBuilder<ViewerCubit, ViewerState>(
             builder: (context, state) => Text(
@@ -98,7 +95,40 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                     ),
             ),
           ),
-          actions: const <Widget>[MenuButton()],
+          actions: <Widget>[
+            BlocBuilder<ViewerCubit, ViewerState>(
+              builder: (context, state) {
+                final available =
+                    state.status == ViewerStatus.playing && state.hasAudio;
+                return IconButton(
+                  tooltip: !available
+                      ? l10n.audioUnavailable
+                      : state.audioEnabled
+                      ? l10n.muteAudio
+                      : l10n.enableAudio,
+                  icon: Icon(
+                    !available
+                        ? Icons.volume_off
+                        : state.audioEnabled
+                        ? Icons.volume_up
+                        : Icons.volume_mute,
+                  ),
+                  onPressed: !available
+                      ? null
+                      : () async {
+                          try {
+                            await context.read<ViewerCubit>().toggleAudio();
+                          } catch (_) {
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.audioSaveFailed)),
+                            );
+                          }
+                        },
+                );
+              },
+            ),
+          ],
         ),
         body: SafeArea(
           child: BlocBuilder<ViewerCubit, ViewerState>(

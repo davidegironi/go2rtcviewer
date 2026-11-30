@@ -48,7 +48,4 @@ app.*.map.json
 .widget_preview/
 
 # Excluded
-_reference/
 _llm/
-test_account.txt
-_llm/test_account.txt

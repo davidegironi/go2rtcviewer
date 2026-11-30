@@ -9,6 +9,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
+import '../../models/app_settings.dart';
 import '../../models/camera.dart';
 import '../../services/account_service.dart';
 import '../../services/snapshot_service.dart';
@@ -24,12 +25,17 @@ class ViewerCubit extends Cubit<ViewerState> {
     required this.accounts,
     required this.snapshots,
     required this.settings,
-  }) : super(ViewerState(aspectRatio: settings.state.aspectRatio)) {
-    _settingsSubscription = settings.stream.listen((value) {
-      if (!isClosed) {
-        emit(state.copyWith(aspectRatio: value.aspectRatio));
-      }
-    });
+  }) : super(
+         ViewerState(
+           aspectRatio: settings.state.aspectRatio,
+           audioEnabled: settings.state.audioEnabled,
+         ),
+       ) {
+    webrtc.setAudioEnabled(settings.state.audioEnabled);
+    webrtc.onAudioAvailableChanged = (available) {
+      if (!isClosed) emit(state.copyWith(hasAudio: available));
+    };
+    _settingsSubscription = settings.stream.listen(_applySettings);
   }
 
   final WebRTCService webrtc;
@@ -45,6 +51,18 @@ class ViewerCubit extends Cubit<ViewerState> {
 
   Camera? get current =>
       (_index >= 0 && _index < _cameras.length) ? _cameras[_index] : null;
+
+  void _applySettings(AppSettings value) {
+    webrtc.setAudioEnabled(value.audioEnabled);
+    if (!isClosed) {
+      emit(
+        state.copyWith(
+          aspectRatio: value.aspectRatio,
+          audioEnabled: value.audioEnabled,
+        ),
+      );
+    }
+  }
 
   Future<void> open(List<Camera> cameras, int index) async {
     _cameras = cameras;
@@ -117,6 +135,12 @@ class ViewerCubit extends Cubit<ViewerState> {
 
   Future<void> retry() => _show(_index, captureCurrent: false);
 
+  Future<void> toggleAudio() async {
+    if (state.status != ViewerStatus.playing || !state.hasAudio) return;
+    await settings.setAudioEnabled(!state.audioEnabled);
+    _applySettings(settings.state);
+  }
+
   Future<void> capture() async {
     final camera = current;
     final account = camera == null ? null : accounts.byId(camera.accountId);
@@ -139,13 +163,19 @@ class ViewerCubit extends Cubit<ViewerState> {
     _cameras = <Camera>[];
     _index = 0;
     if (!isClosed) {
-      emit(ViewerState(aspectRatio: settings.state.aspectRatio));
+      emit(
+        ViewerState(
+          aspectRatio: settings.state.aspectRatio,
+          audioEnabled: settings.state.audioEnabled,
+        ),
+      );
     }
   }
 
   @override
   Future<void> close() async {
     await leave();
+    webrtc.onAudioAvailableChanged = null;
     await _settingsSubscription?.cancel();
     await super.close();
   }

@@ -123,12 +123,6 @@ abstract class AppLocalizations {
   /// **'Independent project. Not an official Go2RTC application.'**
   String get notOfficial;
 
-  /// No description provided for @menuCameras.
-  ///
-  /// In en, this message translates to:
-  /// **'Cameras'**
-  String get menuCameras;
-
   /// No description provided for @menuAccounts.
   ///
   /// In en, this message translates to:
@@ -158,12 +152,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect to Go2RTC'**
   String get loginTitle;
-
-  /// No description provided for @loginAddTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add account'**
-  String get loginAddTitle;
 
   /// No description provided for @serverUrl.
   ///
@@ -261,12 +249,6 @@ abstract class AppLocalizations {
   /// **'About'**
   String get aboutTitle;
 
-  /// No description provided for @addAccount.
-  ///
-  /// In en, this message translates to:
-  /// **'Add account'**
-  String get addAccount;
-
   /// No description provided for @selectAccount.
   ///
   /// In en, this message translates to:
@@ -345,6 +327,30 @@ abstract class AppLocalizations {
   /// **'Connecting to the stream...'**
   String get streamLoading;
 
+  /// No description provided for @muteAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute audio'**
+  String get muteAudio;
+
+  /// No description provided for @enableAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable audio'**
+  String get enableAudio;
+
+  /// No description provided for @audioUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No compatible audio available'**
+  String get audioUnavailable;
+
+  /// No description provided for @audioSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the audio preference. Please try again.'**
+  String get audioSaveFailed;
+
   /// No description provided for @streamError.
   ///
   /// In en, this message translates to:
@@ -380,6 +386,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theme'**
   String get theme;
+
+  /// No description provided for @cameraView.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera view'**
+  String get cameraView;
+
+  /// No description provided for @cameraViewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get cameraViewList;
+
+  /// No description provided for @cameraViewSmallTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Small tiles'**
+  String get cameraViewSmallTiles;
+
+  /// No description provided for @cameraViewMediumTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium tiles'**
+  String get cameraViewMediumTiles;
+
+  /// No description provided for @cameraViewLargeTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Large tiles'**
+  String get cameraViewLargeTiles;
 
   /// No description provided for @themeSystem.
   ///
@@ -435,12 +471,6 @@ abstract class AppLocalizations {
   /// **'System default'**
   String get languageSystem;
 
-  /// No description provided for @languageOverride.
-  ///
-  /// In en, this message translates to:
-  /// **'Override'**
-  String get languageOverride;
-
   /// No description provided for @languageEn.
   ///
   /// In en, this message translates to:
@@ -477,29 +507,11 @@ abstract class AppLocalizations {
   /// **'Version {version}'**
   String version(String version);
 
-  /// No description provided for @repository.
-  ///
-  /// In en, this message translates to:
-  /// **'Project repository'**
-  String get repository;
-
   /// No description provided for @license.
   ///
   /// In en, this message translates to:
   /// **'License information is available in the project repository.'**
   String get license;
-
-  /// No description provided for @accountAdded.
-  ///
-  /// In en, this message translates to:
-  /// **'Account added'**
-  String get accountAdded;
-
-  /// No description provided for @accountRemoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Account removed'**
-  String get accountRemoved;
 
   /// No description provided for @invalidUrl.
   ///

@@ -10,7 +10,6 @@ import '../state/cameras/cameras_cubit.dart';
 import '../state/session/session_cubit.dart';
 import '../utils/constants.dart';
 import '../utils/error_messages.dart';
-import '../widgets/app_drawer.dart';
 import '../widgets/connection_status.dart';
 
 class AccountsScreen extends StatelessWidget {
@@ -22,11 +21,7 @@ class AccountsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      endDrawer: const AppDrawer(),
-      appBar: AppBar(
-        title: Text(l10n.accountsTitle),
-        actions: const <Widget>[MenuButton()],
-      ),
+      appBar: AppBar(title: Text(l10n.accountsTitle)),
       floatingActionButton: FloatingActionButton(
         onPressed: () => Navigator.of(context).pushNamed(AppRoutes.login),
         child: const Icon(Icons.add),
