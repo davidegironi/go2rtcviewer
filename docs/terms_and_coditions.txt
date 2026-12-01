@@ -1,0 +1,87 @@
+Terms and Conditions for go2rtc Viewer
+Last updated: 1 December 2026
+
+These terms apply to your use of go2rtc Viewer (the "App"), an independent
+application for viewing streams provided by go2rtc servers. The App is not
+officially affiliated with or endorsed by the go2rtc project.
+
+By installing or using the App, you agree to these terms. If you do not agree,
+do not use the App.
+
+1. What the App does
+
+The App connects to go2rtc servers that you select and configure. It does not
+provide a go2rtc server, cloud storage, video recording, or a service for
+managing your cameras. The App's Privacy Policy explains its local data storage
+and direct connections to your server.
+
+2. Your server and credentials
+
+You are responsible for configuring, operating, securing, and maintaining the
+go2rtc server and any cameras or networks you use with the App. You are also
+responsible for protecting your server URL and credentials, limiting server
+access to authorized people, and choosing a secure connection appropriate to
+your network.
+
+The App does not control your server, its security, availability, configuration,
+or the streams it provides. The server may expose administrative functions in
+addition to video streams. Do not treat credentials entered in the App as a
+restricted, view-only account unless your server configuration actually
+provides that restriction.
+
+3. Acceptable use
+
+Use the App only with servers, cameras, and streams that you are authorized to
+access. You must comply with applicable laws and respect the privacy and rights
+of people who may be recorded or viewed by those cameras. Obtain any
+permissions or notices required for your use.
+
+You must not use the App to violate another person's rights, access systems
+without authorization, or interfere with the operation or security of the App,
+servers, or networks.
+
+4. Intellectual property
+
+The App and its accompanying materials are protected by applicable intellectual
+property laws. Any separate open-source license or other license accompanying
+the App governs the rights it grants; these terms do not expand those rights.
+Names and marks belonging to go2rtc or other parties remain the property of
+their respective owners.
+
+5. Availability and changes
+
+The App is provided on an "as available" basis. Compatibility and playback can
+depend on your device, browser, network, go2rtc version, server configuration,
+and stream formats. No uninterrupted or error-free operation is promised.
+
+The App may be changed, suspended, or discontinued. These terms may also be
+updated; the current version will be published with the project. Continued use
+after an update means you accept the updated terms, to the extent permitted by
+applicable law.
+
+6. Disclaimer and liability
+
+To the maximum extent permitted by applicable law, the App is provided without
+warranties or conditions not expressly required by law. The developer is not
+responsible for the operation or security of your server, camera system,
+network, device, or third-party services, or for content supplied by those
+systems.
+
+Nothing in these terms excludes or limits liability that cannot lawfully be
+excluded or limited, including liability for fraud or for death or personal
+injury caused by negligence where such exclusion is prohibited. Subject to
+that, and to the extent permitted by law, the developer will not be liable for
+indirect or consequential loss arising from use of or inability to use the App.
+
+7. Governing law and contact
+
+Mandatory consumer protections and other non-waivable rights under the law
+applicable to you remain unaffected. Any other governing law or jurisdiction
+will be determined under applicable law.
+
+For questions about these terms, contact the project maintainer through the
+support or contact channel published with the project.
+
+These terms describe the App's intended use and are not legal advice. Have
+them reviewed for the jurisdictions and distribution channels where you
+publish the App.

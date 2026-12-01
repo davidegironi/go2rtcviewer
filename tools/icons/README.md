@@ -56,6 +56,12 @@ Run conversion after changing the SVG and commit the updated PNGs with it.
 Failures return a nonzero exit code; if conversion fails, do not use partial or
 stale generated files.
 
+## Google Play feature graphic
+
+`generated/feature-graphic.png` is the 1024x500 Google Play feature graphic.
+After regenerating the icon, run `python tools/icons/create-feature-graphic.py`
+from the repository root to rebuild it. The script uses Pillow.
+
 Flutter bundles `generated/icon.png` directly for the in-app splash, About page,
 and drawer header. Regenerating it updates all three placements.
 

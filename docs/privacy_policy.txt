@@ -1,0 +1,94 @@
+Privacy Policy for go2rtc Viewer
+Last updated: 1 December 2026
+
+go2rtc Viewer is an independent application for viewing streams provided by
+go2rtc servers that you configure. It is not an official go2rtc application.
+
+This policy describes the application's handling of information. It does not
+cover the privacy practices of your go2rtc server, your device or browser,
+platform providers, or any websites you visit.
+
+1. Information handled by the app
+
+The app does not operate a cloud account service or a developer-managed
+backend, and does not send your app data to a cloud service operated by the
+app's developer. The app does not include advertising or analytics collection.
+
+To provide its features, the app stores information locally on your device
+(or in your browser's local storage when using a web build). This can include:
+
+- The go2rtc server addresses, usernames, and passwords you enter. Passwords
+  are stored using the platform's secure-storage facility where available.
+- Stream names returned by your server, so the camera list can be shown when
+  the server is temporarily unavailable.
+- App preferences, such as language, theme, camera layout, audio preference,
+  and camera-name filter.
+- On supported non-web platforms, locally captured camera thumbnails. Web
+  builds do not save these thumbnails.
+
+This information remains under your control on the device or browser profile
+where you use the app. It is not synchronized to the developer. Removing a
+server account in the app removes its saved credentials, stream list, and
+associated thumbnails. Other app preferences can be removed by clearing the
+app's data or uninstalling it; for a web build, clear the relevant browser site
+data. Device backups or browser features may retain copies according to their
+own settings.
+
+2. Connections to your go2rtc server
+
+When you add or use an account, the app connects directly to the server address
+you supplied. It sends the account credentials to that server to authenticate,
+requests the stream list, and negotiates WebRTC playback. Video and any
+supported audio are delivered from the server to your device; they are not
+uploaded to a developer-managed cloud service by the app.
+
+The server operator and any network services configured for that server may
+receive connection details such as your device's IP address, account name,
+requested stream names, and connection times. They may keep server or proxy
+logs. Their handling of data is controlled by their own operators and policies.
+
+Use HTTPS when connecting over an untrusted network. With plain HTTP, network
+traffic, including Basic Authentication credentials, is not encrypted in
+transit. WebRTC network setup may also reveal network addresses to the server
+or other peers as required by the server's configuration.
+
+3. Platform and third-party services
+
+The app relies on operating-system, browser, and networking components to
+store local data and provide connectivity and media playback. Those providers
+may process technical information under their own privacy policies. If you
+download the app from a store or use a web host, that store or host may also
+process information independently of the app.
+
+The app's developer does not control these third parties or the server you
+connect to. Review their privacy information and settings where appropriate.
+
+4. Security and retention
+
+Keep your server credentials private, use a strong unique password, and secure
+the device or browser profile where you use the app. Prefer HTTPS and restrict
+access to your go2rtc API to trusted users and networks. The app cannot secure
+your server or network on your behalf.
+
+Locally stored information is retained until you remove it using the app,
+clear the app or browser data, or uninstall the app. Copies may remain in
+device backups or other platform-managed storage.
+
+5. Children
+
+The app is intended to connect to servers configured by its users. The
+developer does not knowingly collect personal information from children
+through a developer-operated service. If you believe information has been
+provided to the developer in connection with the app, contact the maintainer
+through the support or contact channel published with the project.
+
+6. Changes and contact
+
+This policy may be updated when the app or its data practices change. The
+current version will be published with the project. For questions or requests
+about this policy, contact the project maintainer through the support or
+contact channel published with the project.
+
+This document describes the app's intended data handling and is not legal
+advice. The privacy practices of your server operator and platform providers
+may differ.

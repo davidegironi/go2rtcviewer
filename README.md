@@ -21,6 +21,16 @@ your NVR. It is an independent project, not an official go2rtc application.
 - Saved accounts and camera lists, so you do not need to configure every camera
   in the app.
 
+## Android screenshots
+
+These emulator screenshots use a fictional `demo.viewer` account and generated
+camera illustrations for `entrance` and `garden`; they show no real credentials
+or camera footage.
+
+| Login | Camera list | Settings |
+| --- | --- | --- |
+| <img src="screenshots/android/login.png" width="240" alt="Android login screen with demo account details" /> | <img src="screenshots/android/camera-list.png" width="240" alt="Android camera list showing entrance and garden thumbnails" /> | <img src="screenshots/android/settings.png" width="240" alt="Android settings screen" /> |
+
 The project targets mobile and also includes desktop and web runners. Playback
 and codec support depend on the device, browser, and server configuration.
 The web version does not save thumbnails.
