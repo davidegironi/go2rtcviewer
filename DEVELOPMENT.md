@@ -83,6 +83,53 @@ installation from that source if prompted), or use `flutter install -d <device-i
 with a connected device. Store publication, production signing, and release
 availability are separate from successfully building locally.
 
+### Android release signing
+
+The Android application ID is `com.davidegironi.go2rtcviewer`. Keep this ID
+and your signing key stable for future updates. Debug builds use the automatic
+debug key; release builds require your own key and never fall back to debug signing.
+
+On Windows, run this once from the repository root (use `keytool` from your JDK):
+
+```powershell
+keytool -genkeypair -v -keystore android\app\upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+Copy-Item android\key.properties.example android\key.properties
+```
+
+Enter passwords and certificate details interactively, not as command-line
+arguments. Edit `android/key.properties` locally, replacing both password
+placeholders with the passwords entered above. If you pressed Enter to reuse
+the keystore password for the key, use that same password for both properties.
+`storeFile` is relative to `android/app`; an absolute Windows path must use
+escaped backslashes in this Java properties file.
+
+The keystore, `key.properties`, and local `_keys/` folder are ignored by Git.
+Never commit or share signing material.
+Keep secure backups of the keystore and passwords outside this checkout before
+distributing a release. Do not generate a different key for each build.
+
+Build both distribution formats:
+
+```powershell
+flutter build apk --release
+flutter build appbundle --release
+```
+
+The APK is for direct installation; the AAB is uploaded to Google Play and
+cannot be installed directly. For a new Play app, enroll in Play App Signing:
+this local key can serve as the upload key, while Google manages the app-signing
+key. Play-delivered APKs and directly distributed APKs must have matching signing
+certificates to update each other; plan the signing arrangement before publishing
+through both channels. A previous debug installation (or one with the old
+`com.example.go2rtcviewer` ID) is not an update target for this release.
+
+Before each published update, increase the build number in `pubspec.yaml`
+(`0.2.0+2` currently means version name `0.2.0`, version code `2`). Building
+successfully does not verify playback: test the release on a physical Android
+device, including server login, WebRTC video/audio, and thumbnails. Google Play
+also requires a developer account, store listing, privacy/data-safety declarations,
+and compliance with its current target SDK and testing requirements.
+
 ### Validation
 
 ```sh
