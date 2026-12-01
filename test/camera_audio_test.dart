@@ -17,11 +17,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cubits_test.dart'
-    show FakeAccountService, FakeGo2RTC, FakeSnapshotService, account;
+    show FakeAccountService, Fakego2rtc, FakeSnapshotService, account;
 
 class AudioWebRTCService extends WebRTCService {
   AudioWebRTCService()
-    : super(go2rtc: FakeGo2RTC(), snapshots: FakeSnapshotService());
+    : super(go2rtc: Fakego2rtc(), snapshots: FakeSnapshotService());
 
   bool enabled = true;
   bool connected = false;

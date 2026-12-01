@@ -25,7 +25,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image/image.dart' as img;
 
 import 'cubits_test.dart'
-    show FakeAccountService, FakeGo2RTC, FakeSnapshotService, account;
+    show FakeAccountService, Fakego2rtc, FakeSnapshotService, account;
 
 class TestViewerCubit extends ViewerCubit {
   TestViewerCubit({
@@ -180,7 +180,7 @@ void main() {
       final accounts = FakeAccountService(
         initial: [account('a'), account('b')],
       );
-      final go2rtc = FakeGo2RTC()
+      final go2rtc = Fakego2rtc()
         ..results['a'] = const DioUtilsResponse<List<String>>(
           response: ['Kitchen', 'Side Entrance'],
         )

@@ -1,11 +1,11 @@
 {
-    "name": "go2rtcviewer",
-    "short_name": "go2rtcviewer",
+    "name": "go2rtc Viewer",
+    "short_name": "go2rtc Viewer",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "A lightweight viewer for cameras served by go2rtc servers.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

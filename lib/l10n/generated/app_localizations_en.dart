@@ -12,15 +12,15 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Go2RTC Viewer';
+  String get appTitle => 'go2rtc Viewer';
 
   @override
   String get appDescription =>
-      'View the cameras served by your Go2RTC servers.';
+      'View the cameras served by your go2rtc servers.';
 
   @override
   String get notOfficial =>
-      'Independent project. Not an official Go2RTC application.';
+      'Independent project. Not an official go2rtc application.';
 
   @override
   String get menuAccounts => 'Accounts';
@@ -35,7 +35,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuOpen => 'Open navigation menu';
 
   @override
-  String get loginTitle => 'Connect to Go2RTC';
+  String get loginTitle => 'Connect to go2rtc';
 
   @override
   String get serverUrl => 'Server URL';
@@ -47,13 +47,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get username => 'Username';
 
   @override
-  String get usernameHint => 'Go2RTC username';
+  String get usernameHint => 'go2rtc username';
 
   @override
   String get password => 'Password';
 
   @override
-  String get passwordHint => 'Go2RTC password';
+  String get passwordHint => 'go2rtc password';
 
   @override
   String get signIn => 'Sign in';
@@ -94,7 +94,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeAccountConfirm =>
-      'Do you really want to remove this account? The saved credentials and all associated snapshots will be deleted. The Go2RTC server configuration will not be modified.';
+      'Do you really want to remove this account? The saved credentials and all associated snapshots will be deleted. The go2rtc server configuration will not be modified.';
 
   @override
   String get cancel => 'Cancel';
@@ -231,7 +231,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notLoggedIn =>
-      'Authentication failed: check the Go2RTC username and password.';
+      'Authentication failed: check the go2rtc username and password.';
 
   @override
   String get serverNotReachable =>
@@ -239,7 +239,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidResponse =>
-      'The server response is not a valid Go2RTC stream list.';
+      'The server response is not a valid go2rtc stream list.';
 
   @override
   String get noInternet => 'No network connection available.';

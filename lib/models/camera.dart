@@ -1,4 +1,4 @@
-/// One stream returned by Go2RTC. The name is displayed exactly as received.
+/// One stream returned by go2rtc. The name is displayed exactly as received.
 library;
 
 import 'package:equatable/equatable.dart';

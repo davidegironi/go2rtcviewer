@@ -47,7 +47,7 @@ class _AppState extends State<App> {
       BlocProvider<CamerasCubit>(
         create: (_) => CamerasCubit(
           accounts: GetIt.instance.get<AccountService>(),
-          go2rtc: GetIt.instance.get<Go2RTCService>(),
+          go2rtc: GetIt.instance.get<Go2rtcService>(),
           snapshots: GetIt.instance.get<SnapshotService>(),
         ),
       ),
@@ -85,6 +85,7 @@ class _AppViewState extends State<_AppView> {
   Widget build(BuildContext context) => BlocBuilder<SettingsCubit, AppSettings>(
     builder: (context, settings) => MaterialApp(
       debugShowCheckedModeBanner: false,
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       onGenerateRoute: AppRoute.generateRoute,
       theme: AppThemeData.theme(),
       darkTheme: AppThemeData.theme(brightness: Brightness.dark),

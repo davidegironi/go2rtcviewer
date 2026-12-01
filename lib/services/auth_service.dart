@@ -1,4 +1,4 @@
-/// Verifies Go2RTC internal credentials by calling the API with Basic Auth.
+/// Verifies go2rtc internal credentials by calling the API with Basic Auth.
 library;
 
 import '../models/server_account.dart';
@@ -10,7 +10,7 @@ import '../utils/helpers.dart';
 class AuthService {
   AuthService({required this.go2rtcService});
 
-  final Go2RTCService go2rtcService;
+  final Go2rtcService go2rtcService;
 
   Future<DioUtilsResponse<List<String>>> verify(ServerAccount account) async {
     final normalized = Helpers.normalizeBaseUrl(account.url);

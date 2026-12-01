@@ -1,4 +1,4 @@
-/// Login screen: only server URL, Go2RTC username and password are requested.
+/// Login screen: only server URL, go2rtc username and password are requested.
 /// The same screen can run in "retry" mode for a stored account.
 library;
 

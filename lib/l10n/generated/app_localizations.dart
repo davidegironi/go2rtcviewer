@@ -108,19 +108,19 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Go2RTC Viewer'**
+  /// **'go2rtc Viewer'**
   String get appTitle;
 
   /// No description provided for @appDescription.
   ///
   /// In en, this message translates to:
-  /// **'View the cameras served by your Go2RTC servers.'**
+  /// **'View the cameras served by your go2rtc servers.'**
   String get appDescription;
 
   /// No description provided for @notOfficial.
   ///
   /// In en, this message translates to:
-  /// **'Independent project. Not an official Go2RTC application.'**
+  /// **'Independent project. Not an official go2rtc application.'**
   String get notOfficial;
 
   /// No description provided for @menuAccounts.
@@ -150,7 +150,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In en, this message translates to:
-  /// **'Connect to Go2RTC'**
+  /// **'Connect to go2rtc'**
   String get loginTitle;
 
   /// No description provided for @serverUrl.
@@ -174,7 +174,7 @@ abstract class AppLocalizations {
   /// No description provided for @usernameHint.
   ///
   /// In en, this message translates to:
-  /// **'Go2RTC username'**
+  /// **'go2rtc username'**
   String get usernameHint;
 
   /// No description provided for @password.
@@ -186,7 +186,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordHint.
   ///
   /// In en, this message translates to:
-  /// **'Go2RTC password'**
+  /// **'go2rtc password'**
   String get passwordHint;
 
   /// No description provided for @signIn.
@@ -264,7 +264,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeAccountConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Do you really want to remove this account? The saved credentials and all associated snapshots will be deleted. The Go2RTC server configuration will not be modified.'**
+  /// **'Do you really want to remove this account? The saved credentials and all associated snapshots will be deleted. The go2rtc server configuration will not be modified.'**
   String get removeAccountConfirm;
 
   /// No description provided for @cancel.
@@ -522,7 +522,7 @@ abstract class AppLocalizations {
   /// No description provided for @notLoggedIn.
   ///
   /// In en, this message translates to:
-  /// **'Authentication failed: check the Go2RTC username and password.'**
+  /// **'Authentication failed: check the go2rtc username and password.'**
   String get notLoggedIn;
 
   /// No description provided for @serverNotReachable.
@@ -534,7 +534,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidResponse.
   ///
   /// In en, this message translates to:
-  /// **'The server response is not a valid Go2RTC stream list.'**
+  /// **'The server response is not a valid go2rtc stream list.'**
   String get invalidResponse;
 
   /// No description provided for @noInternet.

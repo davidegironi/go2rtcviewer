@@ -8,7 +8,7 @@ import 'package:go2rtcviewer/services/snapshot_service.dart';
 import 'package:go2rtcviewer/services/webrtc_service.dart';
 import 'package:go2rtcviewer/utils/dio_utils.dart';
 
-class AudioSignalingService extends Go2RTCService {
+class AudioSignalingService extends Go2rtcService {
   Completer<DioUtilsResponse<String>>? pending;
   Completer<void>? started;
 

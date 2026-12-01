@@ -1,4 +1,4 @@
-/// HTTP access to a Go2RTC server (stream list + WebRTC signaling).
+/// HTTP access to a go2rtc server (stream list + WebRTC signaling).
 /// Every request carries the account's internal Basic Auth credentials in a
 /// header; credentials are never put in a URL or logged.
 library;
@@ -13,7 +13,7 @@ import '../utils/dio_get.dart';
 import '../utils/dio_utils.dart';
 import '../utils/helpers.dart';
 
-class Go2RTCService {
+class Go2rtcService {
   Map<String, String> _headers(ServerAccount account) => <String, String>{
     'Authorization': Helpers.buildBasicAuth(account.username, account.password),
   };
@@ -73,7 +73,7 @@ class Go2RTCService {
       final decoded = jsonDecode(body);
       if (decoded is Map) {
         // Support the verified top-level schema and a {"streams": {...}}
-        // wrapper used by some Go2RTC versions.
+        // wrapper used by some go2rtc versions.
         final source = decoded['streams'] is Map ? decoded['streams'] : decoded;
         if (source is! Map) return null;
         return source.keys.map((key) => key.toString()).toList();

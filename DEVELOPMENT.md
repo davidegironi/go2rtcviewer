@@ -1,4 +1,4 @@
-# Go2RTC Viewer: development and specification
+# go2rtc Viewer: development and specification
 
 This is the shared reference for contributors and coding assistants. It
 consolidates the original functional specification and the implementation notes
@@ -12,8 +12,8 @@ integration checks still require the appropriate device and a live server.
 
 ## Product scope
 
-Go2RTC Viewer is an independent, lightweight Flutter viewer for one or more
-go2rtc installations. Use the name **Go2RTC Viewer** consistently in user-facing
+go2rtc Viewer is an independent, lightweight Flutter viewer for one or more
+go2rtc installations. Use the name **go2rtc Viewer** consistently in user-facing
 branding, titles, splash, About, and any distribution. Do not present it as an
 official go2rtc product.
 
@@ -26,7 +26,7 @@ Native launch screens and launcher icons are configured separately.
 The data path is:
 
 ```text
-IP cameras -> go2rtc -> WebRTC -> Go2RTC Viewer
+IP cameras -> go2rtc -> WebRTC -> go2rtc Viewer
                  |
                  +-> HTTP API: stream discovery and SDP signaling
 
@@ -178,7 +178,7 @@ in the repository rather than adding alternative frameworks.
 
 Service responsibilities:
 
-- `Go2RTCService`: authenticated stream discovery and SDP signaling via Dio.
+- `Go2rtcService`: authenticated stream discovery and SDP signaling via Dio.
 - `AuthService`: validate the API URL and verify access through stream discovery.
 - `AccountService`: account addition, selection, restoration, and removal.
 - `StorageService`: accounts, last active account, and per-account cached streams
@@ -227,7 +227,7 @@ branding. Product requirements take precedence over reference-app behavior.
 
 ### Dashboard and navigation
 
-- Title the dashboard Go2RTC Viewer. Group cameras by account, showing server URL
+- Title the dashboard go2rtc Viewer. Group cameras by account, showing server URL
   and status without the username in group headers. Keep failed accounts
   identifiable without preventing use of healthy accounts.
 - Preserve stream names exactly as returned by go2rtc; do not translate them.
@@ -301,7 +301,7 @@ branding. Product requirements take precedence over reference-app behavior.
 
 ## HTTP and WebRTC contract
 
-Current requests in [Go2RTCService](lib/services/go2rtc_service.dart):
+Current requests in [Go2rtcService](lib/services/go2rtc_service.dart):
 
 | Operation | Request | Expected response |
 | --- | --- | --- |

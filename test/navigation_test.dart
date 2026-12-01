@@ -32,7 +32,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'cubits_test.dart'
-    show FakeAccountService, FakeGo2RTC, FakeSnapshotService, account;
+    show FakeAccountService, Fakego2rtc, FakeSnapshotService, account;
 
 class _PendingSnapshotService extends FakeSnapshotService {
   final initialized = Completer<void>();
@@ -102,7 +102,7 @@ void main() {
       expectLogo();
       expect(
         tester.getBottomLeft(find.byType(AppLogo)).dy,
-        lessThan(tester.getTopLeft(find.text('Go2RTC Viewer')).dy),
+        lessThan(tester.getTopLeft(find.text('go2rtc Viewer')).dy),
       );
       expect(find.byType(ListTile), findsNWidgets(3));
 
@@ -112,7 +112,7 @@ void main() {
       expect(find.text('Version 0.2.0'), findsOneWidget);
       expect(
         tester.getBottomLeft(find.byType(AppLogo)).dy,
-        lessThan(tester.getTopLeft(find.text('Go2RTC Viewer')).dy),
+        lessThan(tester.getTopLeft(find.text('go2rtc Viewer')).dy),
       );
       await tester.pumpWidget(const SizedBox.shrink());
     });
@@ -123,7 +123,7 @@ void main() {
   ) async {
     FlutterSecureStorage.setMockInitialValues({});
     final snapshots = FakeSnapshotService();
-    final go2rtc = FakeGo2RTC();
+    final go2rtc = Fakego2rtc();
     final accounts = AccountService(
       storage: StorageService(),
       auth: AuthService(go2rtcService: go2rtc),
@@ -210,7 +210,7 @@ void main() {
     );
     final accounts = FakeAccountService();
     final snapshots = FakeSnapshotService();
-    final go2rtc = FakeGo2RTC();
+    final go2rtc = Fakego2rtc();
     final settings = SettingsCubit(SettingsService());
     final session = SessionCubit(accounts: accounts, snapshots: snapshots);
     final cameras = CamerasCubit(
@@ -256,7 +256,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(AppBar),
-        matching: find.text('Go2RTC Viewer'),
+        matching: find.text('go2rtc Viewer'),
       ),
       findsOneWidget,
     );

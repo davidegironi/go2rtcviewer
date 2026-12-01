@@ -16,7 +16,7 @@ import '../utils/constants.dart';
 class WebRTCService {
   WebRTCService({required this.go2rtc, required this.snapshots});
 
-  final Go2RTCService go2rtc;
+  final Go2rtcService go2rtc;
   final SnapshotService snapshots;
 
   RTCPeerConnection? _peer;

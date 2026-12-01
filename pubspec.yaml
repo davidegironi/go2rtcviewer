@@ -1,5 +1,5 @@
 name: go2rtcviewer
-description: "Mobile viewer for video streams served by one or more Go2RTC servers."
+description: "Mobile viewer for video streams served by one or more go2rtc servers."
 publish_to: 'none'
 version: 0.2.0+2
 

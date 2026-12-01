@@ -22,7 +22,7 @@ class CamerasCubit extends Cubit<CamerasState> {
   }) : super(const CamerasState());
 
   final AccountService accounts;
-  final Go2RTCService go2rtc;
+  final Go2rtcService go2rtc;
   final SnapshotService snapshots;
   bool _loaded = false;
 

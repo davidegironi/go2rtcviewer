@@ -12,14 +12,14 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'Go2RTC Viewer';
+  String get appTitle => 'go2rtc Viewer';
 
   @override
-  String get appDescription => 'Просмотр камер на ваших серверах Go2RTC.';
+  String get appDescription => 'Просмотр камер на ваших серверах go2rtc.';
 
   @override
   String get notOfficial =>
-      'Независимый проект. Не является официальным приложением Go2RTC.';
+      'Независимый проект. Не является официальным приложением go2rtc.';
 
   @override
   String get menuAccounts => 'Учётные записи';
@@ -34,7 +34,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get menuOpen => 'Открыть меню навигации';
 
   @override
-  String get loginTitle => 'Подключение к Go2RTC';
+  String get loginTitle => 'Подключение к go2rtc';
 
   @override
   String get serverUrl => 'URL сервера';
@@ -46,13 +46,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get username => 'Имя пользователя';
 
   @override
-  String get usernameHint => 'Имя пользователя Go2RTC';
+  String get usernameHint => 'Имя пользователя go2rtc';
 
   @override
   String get password => 'Пароль';
 
   @override
-  String get passwordHint => 'Пароль Go2RTC';
+  String get passwordHint => 'Пароль go2rtc';
 
   @override
   String get signIn => 'Войти';
@@ -93,7 +93,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get removeAccountConfirm =>
-      'Вы действительно хотите удалить эту учётную запись? Сохранённые учётные данные и все связанные снимки будут удалены. Конфигурация сервера Go2RTC не изменится.';
+      'Вы действительно хотите удалить эту учётную запись? Сохранённые учётные данные и все связанные снимки будут удалены. Конфигурация сервера go2rtc не изменится.';
 
   @override
   String get cancel => 'Отмена';
@@ -229,7 +229,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notLoggedIn =>
-      'Ошибка аутентификации: проверьте имя пользователя и пароль Go2RTC.';
+      'Ошибка аутентификации: проверьте имя пользователя и пароль go2rtc.';
 
   @override
   String get serverNotReachable =>
@@ -237,7 +237,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get invalidResponse =>
-      'Ответ сервера не является корректным списком потоков Go2RTC.';
+      'Ответ сервера не является корректным списком потоков go2rtc.';
 
   @override
   String get noInternet => 'Нет сетевого соединения.';

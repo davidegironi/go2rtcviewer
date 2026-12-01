@@ -36,7 +36,7 @@ class FakeAccountService extends AccountService {
     : _items = initial ?? <ServerAccount>[],
       super(
         storage: storage ?? MemoryStorageService(),
-        auth: AuthService(go2rtcService: Go2RTCService()),
+        auth: AuthService(go2rtcService: Go2rtcService()),
         snapshots: SnapshotService(),
       );
 
@@ -110,7 +110,7 @@ class FakeSnapshotService extends SnapshotService {
       pruned.add(accountId);
 }
 
-class FakeGo2RTC extends Go2RTCService {
+class Fakego2rtc extends Go2rtcService {
   final List<String> requests = [];
   final Map<String, DioUtilsResponse<List<String>>> results =
       <String, DioUtilsResponse<List<String>>>{};
@@ -185,7 +185,7 @@ void main() {
     () async {
       final first = account('a');
       final second = account('b');
-      final fakeGo2RTC = FakeGo2RTC()
+      final fakego2rtc = Fakego2rtc()
         ..results[first.id] = const DioUtilsResponse<List<String>>(
           response: <String>['Entrance'],
         )
@@ -195,7 +195,7 @@ void main() {
       final snapshots = FakeSnapshotService();
       final cubit = CamerasCubit(
         accounts: FakeAccountService(initial: [first, second]),
-        go2rtc: fakeGo2RTC,
+        go2rtc: fakego2rtc,
         snapshots: snapshots,
       );
       await cubit.load();
@@ -214,7 +214,7 @@ void main() {
   test('retrying one account leaves the other accounts untouched', () async {
     final first = account('a');
     final second = account('b');
-    final go2rtc = FakeGo2RTC()
+    final go2rtc = Fakego2rtc()
       ..results[first.id] = const DioUtilsResponse<List<String>>(
         response: <String>['Entrance'],
       )
@@ -249,7 +249,7 @@ void main() {
     final first = account('a');
     final cubit = CamerasCubit(
       accounts: FakeAccountService(initial: [first]),
-      go2rtc: FakeGo2RTC()
+      go2rtc: Fakego2rtc()
         ..results[first.id] = const DioUtilsResponse<List<String>>(
           error: AppErrorCode.noInternet,
         ),
@@ -269,7 +269,7 @@ void main() {
       initial: [account('a'), account('b')],
       storage: storage,
     );
-    final go2rtc = FakeGo2RTC()
+    final go2rtc = Fakego2rtc()
       ..results['a'] = const DioUtilsResponse(response: ['Entrance'])
       ..results['b'] = const DioUtilsResponse(response: ['Garage']);
     CamerasCubit createCubit() => CamerasCubit(

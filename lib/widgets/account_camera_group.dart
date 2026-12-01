@@ -1,4 +1,4 @@
-/// One Go2RTC account section inside the camera list.
+/// One go2rtc account section inside the camera list.
 library;
 
 import 'dart:math' as math;

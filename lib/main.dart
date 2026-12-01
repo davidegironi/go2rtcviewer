@@ -22,7 +22,7 @@ Future<void> main() async {
   final dioGet = DioGet();
   final prefs = await SharedPreferences.getInstance();
 
-  final go2rtc = Go2RTCService();
+  final go2rtc = Go2rtcService();
   final auth = AuthService(go2rtcService: go2rtc);
   final snapshots = SnapshotService();
   final storage = StorageService();
@@ -31,7 +31,7 @@ Future<void> main() async {
     ..registerSingleton<DioGet>(dioGet)
     ..registerSingleton<SharedPreferences>(prefs)
     ..registerSingleton<SettingsService>(SettingsService(prefs: prefs))
-    ..registerSingleton<Go2RTCService>(go2rtc)
+    ..registerSingleton<Go2rtcService>(go2rtc)
     ..registerSingleton<AuthService>(auth)
     ..registerSingleton<SnapshotService>(snapshots)
     ..registerSingleton<StorageService>(storage)

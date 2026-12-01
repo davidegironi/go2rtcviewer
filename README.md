@@ -1,10 +1,10 @@
-# Go2RTC Viewer
+# go2rtc Viewer
 
 A lightweight Flutter app for watching cameras served by one or more
 [go2rtc](https://github.com/AlexxIT/go2rtc) servers.
 
 Connect your servers, browse their cameras, and open a live WebRTC stream.
-Go2RTC Viewer does not connect directly to IP cameras, record video, or replace
+go2rtc Viewer does not connect directly to IP cameras, record video, or replace
 your NVR. It is an independent project, not an official go2rtc application.
 
 ## Features

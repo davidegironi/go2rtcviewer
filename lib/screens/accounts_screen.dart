@@ -1,4 +1,4 @@
-/// Accounts page: select/remove Go2RTC accounts; passwords are never displayed.
+/// Accounts page: select/remove go2rtc accounts; passwords are never displayed.
 library;
 
 import 'package:flutter_bloc/flutter_bloc.dart';

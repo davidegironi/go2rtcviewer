@@ -1,4 +1,4 @@
-/// Dio configuration shared by every Go2RTC request.
+/// Dio configuration shared by every go2rtc request.
 ///
 /// Each account gets its own Dio instance with its own base URL and Basic Auth
 /// header. Credentials are never cached in plain SharedPreferences and never

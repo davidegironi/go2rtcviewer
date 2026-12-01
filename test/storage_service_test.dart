@@ -7,7 +7,7 @@ import 'package:go2rtcviewer/services/storage_service.dart';
 import 'package:go2rtcviewer/utils/constants.dart';
 import 'package:go2rtcviewer/utils/dio_utils.dart';
 
-import 'cubits_test.dart' show account, FakeGo2RTC, FakeSnapshotService;
+import 'cubits_test.dart' show account, Fakego2rtc, FakeSnapshotService;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +18,7 @@ void main() {
     'verified replacement credentials survive reload without duplicates',
     () async {
       final storage = StorageService();
-      final go2rtc = FakeGo2RTC();
+      final go2rtc = Fakego2rtc();
       final accounts = AccountService(
         storage: storage,
         auth: AuthService(go2rtcService: go2rtc),

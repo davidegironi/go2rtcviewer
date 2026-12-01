@@ -1,4 +1,4 @@
-/// A Go2RTC account: server URL and the internal Go2RTC credentials.
+/// A go2rtc account: server URL and the internal go2rtc credentials.
 library;
 
 import 'package:equatable/equatable.dart';
