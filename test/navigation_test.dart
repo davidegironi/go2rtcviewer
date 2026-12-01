@@ -99,11 +99,14 @@ void main() {
 
       await tester.pumpWidget(app(const Scaffold(body: AppDrawer())));
       await tester.pumpAndSettle();
-      expectLogo();
       expect(
-        tester.getBottomLeft(find.byType(AppLogo)).dy,
-        lessThan(tester.getTopLeft(find.text('go2rtc Viewer')).dy),
+        find.descendant(
+          of: find.byType(AppDrawer),
+          matching: find.text('Settings'),
+        ),
+        findsNWidgets(2),
       );
+      expect(find.byType(AppLogo), findsNothing);
       expect(find.byType(ListTile), findsNWidgets(3));
 
       await tester.pumpWidget(app(const AboutScreen()));
@@ -278,7 +281,12 @@ void main() {
         find.descendant(of: drawer, matching: find.byType(ListTile)),
         findsNWidgets(3),
       );
-      await tester.tap(find.descendant(of: drawer, matching: find.text(label)));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ListTile),
+          matching: find.text(label),
+        ),
+      );
       await tester.pumpAndSettle();
       expectSecondaryScreen();
       await tester.tap(find.byType(BackButton));

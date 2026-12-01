@@ -11,6 +11,7 @@ import '../state/login/login_cubit.dart';
 import '../state/session/session_cubit.dart';
 import '../utils/constants.dart';
 import '../utils/error_messages.dart';
+import '../widgets/app_logo.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.retry = false, this.error});
@@ -119,11 +120,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      Icon(
-                        Icons.videocam_outlined,
-                        size: 64,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
+                      const Center(child: AppLogo(size: 96)),
                       const SizedBox(height: 24),
                       TextFormField(
                         controller: _urlController,

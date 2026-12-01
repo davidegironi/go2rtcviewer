@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../utils/constants.dart';
-import 'app_logo.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -20,22 +19,13 @@ class AppDrawer extends StatelessWidget {
           children: <Widget>[
             Container(
               width: double.infinity,
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.primaryContainer,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  const AppLogo(size: 64),
-                  const SizedBox(height: 12),
-                  Text(
-                    l10n.appTitle,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                ],
+              child: Text(
+                l10n.settingsTitle,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             ListTile(
