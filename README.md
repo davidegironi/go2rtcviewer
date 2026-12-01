@@ -37,10 +37,11 @@ The web version does not save thumbnails.
 
 ## Getting the app
 
+Download go2rtc Viewer from the [Google Play Store](https://play.google.com/store/apps/details?id=com.davidegironi.go2rtcviewer).
+
 To run or build from source, follow the prerequisites and commands in the
 [development guide](DEVELOPMENT.md#building-and-running). Android APK installation
-instructions are included there. This README does not assume an app-store
-release is available.
+instructions are included there.
 
 ## What you need
 
