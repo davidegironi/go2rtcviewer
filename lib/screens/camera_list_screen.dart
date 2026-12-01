@@ -29,6 +29,7 @@ class CameraListScreen extends StatefulWidget {
 class _CameraListScreenState extends State<CameraListScreen> {
   final SnapshotService snapshots = GetIt.instance.get<SnapshotService>();
   late final TextEditingController _filterController;
+  final FocusNode _filterFocusNode = FocusNode();
   bool _loaded = false;
 
   @override
@@ -48,14 +49,19 @@ class _CameraListScreenState extends State<CameraListScreen> {
   @override
   void dispose() {
     _filterController.dispose();
+    _filterFocusNode.dispose();
     super.dispose();
   }
 
-  void _open(List<Camera> cameras, int index) {
-    Navigator.of(context).pushNamed(
+  Future<void> _open(List<Camera> cameras, int index) async {
+    _filterFocusNode.unfocus();
+    await Navigator.of(context).pushNamed(
       AppRoutes.cameraView,
       arguments: CameraViewArguments(cameras: cameras, index: index),
     );
+    if (mounted) {
+      _filterFocusNode.unfocus();
+    }
   }
 
   @override
@@ -103,10 +109,12 @@ class _CameraListScreenState extends State<CameraListScreen> {
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                   child: TextField(
                     controller: _filterController,
+                    focusNode: _filterFocusNode,
                     decoration: InputDecoration(
                       labelText: l10n.cameraFilter,
                       prefixIcon: const Icon(Icons.search),
                     ),
+                    onTapOutside: (_) => _filterFocusNode.unfocus(),
                     onChanged: context.read<SettingsCubit>().setCameraFilter,
                   ),
                 ),

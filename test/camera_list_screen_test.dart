@@ -258,6 +258,28 @@ void main() {
         isTrue,
       );
       expect(find.text('Kitchen'), findsNothing);
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isFalse,
+      );
+      await tester.tapAt(const Offset(10, 300));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
       await tester.tap(find.text('Side Entrance'));
       await tester.pumpAndSettle();
       expect(opened!.index, 0);
@@ -274,6 +296,13 @@ void main() {
       navigator.currentState!.pop();
       await viewer.leave();
       await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isFalse,
+      );
       expect(go2rtc.requests, ['a', 'b']);
       expect(find.byType(Image), findsOneWidget);
       expect(tester.widget<Image>(find.byType(Image)).fit, BoxFit.contain);

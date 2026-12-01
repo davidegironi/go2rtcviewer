@@ -59,7 +59,10 @@ stale generated files.
 Flutter bundles `generated/icon.png` directly for the in-app splash, About page,
 and drawer header. Regenerating it updates all three placements.
 
-These scripts only rasterize the artwork. They do not configure native launch
-screens, install launcher icons, or produce Android adaptive layers, web maskable
-variants, or Linux desktop integration. Those require a separate platform-icon
-setup.
+Flutter bundles `generated/icon.png` for in-app artwork. Android launcher icons
+are generated from this asset by `flutter_launcher_icons`; configuration is in
+the root `pubspec.yaml`. After changing the SVG, run the conversion script and
+then `dart run flutter_launcher_icons`.
+
+The conversion scripts do not configure native launch screens, web maskable
+variants, or Linux desktop integration.
