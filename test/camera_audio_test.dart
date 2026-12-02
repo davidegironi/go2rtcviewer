@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -282,7 +283,14 @@ void main() {
       ),
     );
     expect(
-      tester.widget<IconButton>(find.byType(IconButton)).onPressed,
+      tester
+          .widget<IconButton>(
+            find.ancestor(
+              of: find.byTooltip('No compatible audio available'),
+              matching: find.byType(IconButton),
+            ),
+          )
+          .onPressed,
       isNull,
     );
     expect(find.byTooltip('No compatible audio available'), findsOneWidget);
@@ -308,10 +316,134 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('No compatible audio available'), findsOneWidget);
     expect(
-      tester.widget<IconButton>(find.byType(IconButton)).onPressed,
+      tester
+          .widget<IconButton>(
+            find.ancestor(
+              of: find.byTooltip('No compatible audio available'),
+              matching: find.byType(IconButton),
+            ),
+          )
+          .onPressed,
       isNull,
     );
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('fullscreen exits with back and restores the camera view', (
+    tester,
+  ) async {
+    createViewer(SettingsService());
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: viewer,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const CameraViewScreen(
+            args: CameraViewArguments(cameras: cameras, index: 0),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Enter fullscreen'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsNothing);
+    expect(find.byTooltip('Exit fullscreen'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(AppBar), findsOneWidget);
+    expect(find.byTooltip('Exit fullscreen'), findsNothing);
+    expect(viewer.current, cameras.first);
+    expect(webrtc.enabledOnConnect, hasLength(1));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('pinch zoom is local and only enabled in fullscreen', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    createViewer(SettingsService());
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: viewer,
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: const CameraViewScreen(
+            args: CameraViewArguments(cameras: cameras, index: 0),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final center = tester.getCenter(find.byType(RTCVideoView));
+    final first = await tester.startGesture(
+      center - const Offset(30, 0),
+      pointer: 1,
+    );
+    final second = await tester.startGesture(
+      center + const Offset(30, 0),
+      pointer: 2,
+    );
+    await tester.pump();
+    expect(
+      find.text('Pinch to zoom is available only in fullscreen mode.'),
+      findsOneWidget,
+    );
+    await first.up();
+    await second.up();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Enter fullscreen'));
+    await tester.pumpAndSettle();
+    final fullscreenCenter = tester.getCenter(find.byType(RTCVideoView));
+    final left = await tester.startGesture(
+      fullscreenCenter - const Offset(30, 0),
+      pointer: 3,
+    );
+    final right = await tester.startGesture(
+      fullscreenCenter + const Offset(30, 0),
+      pointer: 4,
+    );
+    await left.moveTo(fullscreenCenter - const Offset(60, 0));
+    await right.moveTo(fullscreenCenter + const Offset(60, 0));
+    await tester.pump();
+    final transform = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.byType(RTCVideoView),
+            matching: find.byType(Transform),
+          )
+          .first,
+    );
+    expect(transform.transform.getMaxScaleOnAxis(), greaterThan(1));
+    expect(viewer.current, cameras.first);
+    expect(webrtc.enabledOnConnect, hasLength(1));
+
+    await left.up();
+    await right.up();
+    await viewer.next();
+    await tester.pumpAndSettle();
+    final resetTransform = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.byType(RTCVideoView),
+            matching: find.byType(Transform),
+          )
+          .first,
+    );
+    expect(resetTransform.transform.getMaxScaleOnAxis(), 1);
+    expect(viewer.current, cameras[1]);
+
+    await tester.tap(find.byTooltip('Exit fullscreen'));
+    await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

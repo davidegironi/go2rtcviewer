@@ -139,6 +139,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'enregistrer la préférence audio. Veuillez réessayer.';
 
   @override
+  String get enterFullscreen => 'Passer en plein écran';
+
+  @override
+  String get exitFullscreen => 'Quitter le plein écran';
+
+  @override
+  String get zoomFullscreenOnly =>
+      'Le zoom par pincement est disponible uniquement en plein écran.';
+
+  @override
   String get streamError => 'Impossible d\'afficher ce flux';
 
   @override

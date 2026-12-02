@@ -139,6 +139,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось сохранить настройку звука. Повторите попытку.';
 
   @override
+  String get enterFullscreen => 'Перейти в полноэкранный режим';
+
+  @override
+  String get exitFullscreen => 'Выйти из полноэкранного режима';
+
+  @override
+  String get zoomFullscreenOnly =>
+      'Масштабирование жестом доступно только в полноэкранном режиме.';
+
+  @override
   String get streamError => 'Не удалось показать этот поток';
 
   @override

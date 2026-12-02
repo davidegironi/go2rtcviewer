@@ -351,6 +351,24 @@ abstract class AppLocalizations {
   /// **'Could not save the audio preference. Please try again.'**
   String get audioSaveFailed;
 
+  /// No description provided for @enterFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter fullscreen'**
+  String get enterFullscreen;
+
+  /// No description provided for @exitFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit fullscreen'**
+  String get exitFullscreen;
+
+  /// No description provided for @zoomFullscreenOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinch to zoom is available only in fullscreen mode.'**
+  String get zoomFullscreenOnly;
+
   /// No description provided for @streamError.
   ///
   /// In en, this message translates to:

@@ -140,6 +140,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile salvare la preferenza audio. Riprova.';
 
   @override
+  String get enterFullscreen => 'Entra a schermo intero';
+
+  @override
+  String get exitFullscreen => 'Esci da schermo intero';
+
+  @override
+  String get zoomFullscreenOnly =>
+      'Lo zoom con il gesto di pizzicamento è disponibile solo a schermo intero.';
+
+  @override
   String get streamError => 'Impossibile visualizzare questo flusso';
 
   @override

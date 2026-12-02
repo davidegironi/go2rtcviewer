@@ -140,6 +140,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save the audio preference. Please try again.';
 
   @override
+  String get enterFullscreen => 'Enter fullscreen';
+
+  @override
+  String get exitFullscreen => 'Exit fullscreen';
+
+  @override
+  String get zoomFullscreenOnly =>
+      'Pinch to zoom is available only in fullscreen mode.';
+
+  @override
   String get streamError => 'Unable to display this stream';
 
   @override
