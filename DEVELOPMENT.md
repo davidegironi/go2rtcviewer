@@ -124,7 +124,7 @@ through both channels. A previous debug installation (or one with the old
 `com.example.go2rtcviewer` ID) is not an update target for this release.
 
 Before each published update, increase the build number in `pubspec.yaml`
-(`0.2.0+2` currently means version name `0.2.0`, version code `2`). Building
+(`0.2.0+4` currently means version name `0.2.0`, version code `4`). Building
 successfully does not verify playback: test the release on a physical Android
 device, including server login, WebRTC video/audio, and thumbnails. Google Play
 also requires a developer account, store listing, privacy/data-safety declarations,
