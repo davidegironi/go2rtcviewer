@@ -1,40 +1,58 @@
 /// Snapshot thumbnail: reads the local JPEG saved by SnapshotService.
 library;
 
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
+
+import '../services/snapshot_service.dart';
 
 class CameraSnapshot extends StatelessWidget {
   const CameraSnapshot({
     super.key,
-    required this.file,
+    required this.snapshots,
+    required this.accountId,
+    required this.streamName,
     this.placeholder,
     this.expanded = false,
   });
 
-  final File? file;
+  final SnapshotService snapshots;
+  final String accountId;
+  final String streamName;
   final Widget? placeholder;
   final bool expanded;
 
   @override
-  Widget build(BuildContext context) {
-    final image = file;
-    if (image != null && image.existsSync()) {
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: snapshots,
+    builder: (context, _) {
+      final bytes = snapshots.isWeb
+          ? snapshots.webSnapshotFor(accountId, streamName)
+          : null;
+      final file = snapshots.isWeb
+          ? null
+          : snapshots.fileFor(accountId, streamName);
+      final image = bytes != null
+          ? Image.memory(
+              bytes,
+              key: ValueKey(identityHashCode(bytes)),
+              fit: expanded ? BoxFit.contain : BoxFit.cover,
+            )
+          : file != null && file.existsSync()
+          ? Image(
+              key: ValueKey(file.lastModifiedSync()),
+              image: FileImage(file),
+              fit: expanded ? BoxFit.contain : BoxFit.cover,
+            )
+          : placeholder ?? const SizedBox.shrink();
       return ClipRect(
         child: SizedBox(
           width: expanded ? double.infinity : SnapshotSize.width,
           height: expanded ? double.infinity : SnapshotSize.height,
-          child: Image(
-            key: ValueKey(image.lastModifiedSync()),
-            image: FileImage(image),
-            fit: expanded ? BoxFit.contain : BoxFit.cover,
-          ),
+          child: image,
         ),
       );
-    }
-    return placeholder ?? const SizedBox.shrink();
-  }
+    },
+  );
 }
 
 class SnapshotPlaceholder extends StatelessWidget {

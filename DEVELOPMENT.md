@@ -124,7 +124,7 @@ through both channels. A previous debug installation (or one with the old
 `com.example.go2rtcviewer` ID) is not an update target for this release.
 
 Before each published update, increase the build number in `pubspec.yaml`
-(`0.2.0+4` currently means version name `0.2.0`, version code `4`). Building
+(`0.1.0+4` currently means version name `0.1.0`, version code `4`). Building
 successfully does not verify playback: test the release on a physical Android
 device, including server login, WebRTC video/audio, and thumbnails. Google Play
 also requires a developer account, store listing, privacy/data-safety declarations,
@@ -272,15 +272,17 @@ branding. Product requirements take precedence over reference-app behavior.
 ### Snapshots
 
 - Capture the displayed video track, not an NVR/server snapshot endpoint.
-  Store one JPEG per account/stream in app-private storage using safe identifiers.
+  Store one JPEG per account/stream using safe identifiers. Native platforms use
+  app-private files; web uses browser-local storage.
 - Capture on switching/leaving and attempt capture on app pause; forced suspension
   or termination cannot guarantee a final frame.
 - Keep the previous image if capture fails. Log failures without credentials and
   do not interrupt playback.
 - Prune removed streams only after a successful list refresh. Account removal
   deletes only that account's snapshots. Do not upload snapshots.
-- On web, skip filesystem initialization, capture, and cleanup, and show
-  placeholders. Native platforms support local snapshots.
+- On web, persist thumbnails in browser-local storage, keyed by account and
+  stream. Keep snapshots local, prune removed streams, and delete snapshots with
+  their account just as on native platforms.
 
 ### Settings and localization
 

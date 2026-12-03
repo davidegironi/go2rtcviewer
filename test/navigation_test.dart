@@ -34,6 +34,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'cubits_test.dart'
     show FakeAccountService, Fakego2rtc, FakeSnapshotService, account;
 
+const _testPackageVersion = 'test-version';
+
 class _PendingSnapshotService extends FakeSnapshotService {
   final initialized = Completer<void>();
   bool started = false;
@@ -53,7 +55,7 @@ void main() {
       PackageInfo.setMockInitialValues(
         appName: 'go2rtcviewer',
         packageName: 'go2rtcviewer',
-        version: '0.2.0',
+        version: _testPackageVersion,
         buildNumber: '2',
         buildSignature: '',
       );
@@ -112,7 +114,7 @@ void main() {
       await tester.pumpWidget(app(const AboutScreen()));
       await tester.pumpAndSettle();
       expectLogo();
-      expect(find.text('Version 0.2.0'), findsOneWidget);
+      expect(find.text('Version $_testPackageVersion'), findsOneWidget);
       expect(
         tester.getBottomLeft(find.byType(AppLogo)).dy,
         lessThan(tester.getTopLeft(find.text('go2rtc Viewer')).dy),
@@ -207,7 +209,7 @@ void main() {
     PackageInfo.setMockInitialValues(
       appName: 'go2rtcviewer',
       packageName: 'go2rtcviewer',
-      version: '0.2.0',
+      version: _testPackageVersion,
       buildNumber: '2',
       buildSignature: '',
     );

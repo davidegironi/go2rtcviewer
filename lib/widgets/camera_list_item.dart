@@ -1,25 +1,26 @@
 /// A camera row or tile with a snapshot and the exact stream name.
 library;
 
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
 import '../models/camera.dart';
+import '../services/snapshot_service.dart';
 import 'camera_snapshot.dart';
 
 class CameraListItem extends StatelessWidget {
   const CameraListItem({
     super.key,
     required this.camera,
-    required this.snapshotFile,
+    required this.snapshots,
+    required this.accountId,
     required this.onTap,
     this.tile = false,
   });
 
   final Camera camera;
-  final File? snapshotFile;
+  final SnapshotService snapshots;
+  final String accountId;
   final VoidCallback? onTap;
   final bool tile;
 
@@ -39,7 +40,9 @@ class CameraListItem extends StatelessWidget {
                         .colorScheme
                         .surfaceContainerHighest,
                     child: CameraSnapshot(
-                      file: snapshotFile,
+                      snapshots: snapshots,
+                      accountId: accountId,
+                      streamName: camera.name,
                       expanded: true,
                       placeholder: SnapshotPlaceholder(
                         text: AppLocalizations.of(context).noSnapshot,
@@ -66,7 +69,9 @@ class CameraListItem extends StatelessWidget {
             onTap: onTap,
             enabled: onTap != null,
             leading: CameraSnapshot(
-              file: snapshotFile,
+              snapshots: snapshots,
+              accountId: accountId,
+              streamName: camera.name,
               placeholder: SnapshotPlaceholder(
                 text: AppLocalizations.of(context).noSnapshot,
               ),

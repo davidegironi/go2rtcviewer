@@ -34,7 +34,8 @@ sh tools/icons/convert.sh
 ```
 
 Both scripts work from any working directory and overwrite these generated
-1024x1024 PNG files next to the scripts:
+1024x1024 PNG files next to the scripts, plus the favicon and installable web
+icons in `web/`:
 
 - `generated/icon.png`: preserves the artwork's transparent outer corners.
 - `generated/icon-ios.png`: fills the corners with black and exports RGB without
@@ -70,5 +71,5 @@ are generated from this asset by `flutter_launcher_icons`; configuration is in
 the root `pubspec.yaml`. After changing the SVG, run the conversion script and
 then `dart run flutter_launcher_icons`.
 
-The conversion scripts do not configure native launch screens, web maskable
-variants, or Linux desktop integration.
+The conversion scripts generate the web favicon and manifest icons. They do not
+configure native launch screens or Linux desktop integration.

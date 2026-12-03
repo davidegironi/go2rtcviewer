@@ -426,9 +426,41 @@ void main() {
     expect(transform.transform.getMaxScaleOnAxis(), greaterThan(1));
     expect(viewer.current, cameras.first);
     expect(webrtc.enabledOnConnect, hasLength(1));
-
     await left.up();
     await right.up();
+    await tester.pumpAndSettle();
+    final videoGesture = find
+        .ancestor(
+          of: find.byType(RTCVideoView),
+          matching: find.byType(GestureDetector),
+        )
+        .first;
+    await tester.drag(videoGesture, const Offset(-40, 0));
+    await tester.pumpAndSettle();
+    final pannedLeftTransform = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.byType(RTCVideoView),
+            matching: find.byType(Transform),
+          )
+          .last,
+    );
+    expect(pannedLeftTransform.transform.getTranslation().x, lessThan(0));
+    expect(viewer.current, cameras.first);
+
+    await tester.drag(videoGesture, const Offset(80, 0));
+    await tester.pumpAndSettle();
+    final pannedRightTransform = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.byType(RTCVideoView),
+            matching: find.byType(Transform),
+          )
+          .last,
+    );
+    expect(pannedRightTransform.transform.getTranslation().x, greaterThan(0));
+    expect(viewer.current, cameras.first);
+
     await viewer.next();
     await tester.pumpAndSettle();
     final resetTransform = tester.widget<Transform>(

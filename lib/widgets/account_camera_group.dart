@@ -39,9 +39,8 @@ class AccountCameraGroup extends StatelessWidget {
 
   Widget _cameraItem(int index, CameraLoadStatus status) => CameraListItem(
     camera: cameras[index],
-    snapshotFile: snapshots.isSupported
-        ? snapshots.fileFor(account.id, cameras[index].name)
-        : null,
+    snapshots: snapshots,
+    accountId: account.id,
     onTap: status.status == AppAccountStatus.ok ? () => onOpen(index) : null,
     tile: viewMode != CameraViewMode.list,
   );

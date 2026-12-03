@@ -45,6 +45,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
   bool _pinchOccurred = false;
   bool _pinchMessageShown = false;
   double _zoomScale = 1;
+  double _panOffsetX = 0;
   double _pinchStartDistance = 0;
   double _pinchStartScale = 1;
   final Map<int, Offset> _activePointers = <int, Offset>{};
@@ -85,7 +86,8 @@ class _CameraViewScreenState extends State<CameraViewScreen>
       _activePointers.clear();
       _pinchStartDistance = 0;
       _pinchOccurred = false;
-      if (!enabled) _zoomScale = 1;
+      _zoomScale = 1;
+      _panOffsetX = 0;
     });
     await SystemChrome.setEnabledSystemUIMode(
       enabled ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
@@ -135,7 +137,12 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                 _pinchStartDistance)
             .clamp(1.0, 4.0)
             .toDouble();
-    if (scale != _zoomScale) setState(() => _zoomScale = scale);
+    if (scale != _zoomScale) {
+      setState(() {
+        _zoomScale = scale;
+        if (scale == 1) _panOffsetX = 0;
+      });
+    }
   }
 
   void _handlePointerUp(PointerEvent event) {
@@ -174,7 +181,10 @@ class _CameraViewScreenState extends State<CameraViewScreen>
     return BlocListener<ViewerCubit, ViewerState>(
       listener: (context, state) {
         if (state.status == ViewerStatus.connecting && _zoomScale != 1) {
-          setState(() => _zoomScale = 1);
+          setState(() {
+            _zoomScale = 1;
+            _panOffsetX = 0;
+          });
         }
       },
       child: PopScope<Object?>(
@@ -287,32 +297,51 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                     if (state.status != ViewerStatus.playing) {
                       return Center(child: Text(l10n.streamLoading));
                     }
-                    return GestureDetector(
-                      onHorizontalDragEnd: (details) {
-                        if (_pinchOccurred ||
-                            (_isFullScreen && _zoomScale > 1.001)) {
-                          return;
-                        }
-                        final velocity = details.primaryVelocity ?? 0;
-                        if (velocity < -100) {
-                          context.read<ViewerCubit>().next();
-                        } else if (velocity > 100) {
-                          context.read<ViewerCubit>().previous();
-                        }
-                      },
-                      child: Listener(
-                        behavior: HitTestBehavior.opaque,
-                        onPointerDown: (event) =>
-                            _handlePointerDown(event, l10n),
-                        onPointerMove: _handlePointerMove,
-                        onPointerUp: _handlePointerUp,
-                        onPointerCancel: _handlePointerUp,
-                        child: ClipRect(
-                          child: Transform.scale(
-                            scale: _isFullScreen && _supportsPinchZoom
-                                ? _zoomScale
-                                : 1,
-                            child: _Video(mode: state.aspectRatio),
+                    return LayoutBuilder(
+                      builder: (context, constraints) => GestureDetector(
+                        onHorizontalDragUpdate: (details) {
+                          if (!_isFullScreen ||
+                              !_supportsPinchZoom ||
+                              _zoomScale <= 1.001) {
+                            return;
+                          }
+                          final maxOffset =
+                              constraints.maxWidth * (_zoomScale - 1) / 2;
+                          setState(() {
+                            _panOffsetX = (_panOffsetX + details.delta.dx)
+                                .clamp(-maxOffset, maxOffset)
+                                .toDouble();
+                          });
+                        },
+                        onHorizontalDragEnd: (details) {
+                          if (_pinchOccurred ||
+                              (_isFullScreen && _zoomScale > 1.001)) {
+                            return;
+                          }
+                          final velocity = details.primaryVelocity ?? 0;
+                          if (velocity < -100) {
+                            context.read<ViewerCubit>().next();
+                          } else if (velocity > 100) {
+                            context.read<ViewerCubit>().previous();
+                          }
+                        },
+                        child: Listener(
+                          behavior: HitTestBehavior.opaque,
+                          onPointerDown: (event) =>
+                              _handlePointerDown(event, l10n),
+                          onPointerMove: _handlePointerMove,
+                          onPointerUp: _handlePointerUp,
+                          onPointerCancel: _handlePointerUp,
+                          child: ClipRect(
+                            child: Transform.translate(
+                              offset: Offset(_panOffsetX, 0),
+                              child: Transform.scale(
+                                scale: _isFullScreen && _supportsPinchZoom
+                                    ? _zoomScale
+                                    : 1,
+                                child: _Video(mode: state.aspectRatio),
+                              ),
+                            ),
                           ),
                         ),
                       ),

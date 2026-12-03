@@ -14,7 +14,7 @@ your NVR. It is an independent project, not an official go2rtc application.
 - Watch one live camera at a time; swipe left or right to switch cameras within
   the same account.
 - Listen to camera audio when supported, with a saved mute preference.
-- Local camera thumbnails on Android, iOS, and desktop.
+- Camera thumbnails saved locally on Android, iOS, desktop, and in the browser.
 - Light, dark, and system themes; Keep, Cover, and Stretch video modes.
 - English, Italian, Spanish, French, and Russian, with automatic or manual
   language selection.
@@ -33,7 +33,7 @@ or camera footage.
 
 The project targets mobile and also includes desktop and web runners. Playback
 and codec support depend on the device, browser, and server configuration.
-The web version does not save thumbnails.
+Browser thumbnails stay in that browser's local storage for the deployed origin.
 
 ## Getting the app
 
@@ -241,7 +241,7 @@ placeholder. Thumbnails stay in the app's local storage and are not uploaded.
 | Camera list loads, but video does not | Test WebRTC in go2rtc's web interface from the same network. Check media ports, Docker mappings, NAT, and advertised ICE addresses; HTTPS alone is not enough. |
 | Video works but no audio | The stream must provide a codec supported by the receiving platform. The speaker button is disabled if no incoming audio track was negotiated. Browsers may require a user gesture for audible playback. |
 | Some cameras are missing | Clear the saved name filter, refresh, and check the streams configured on that account's server. |
-| No thumbnails in a browser | Expected: local snapshot storage is disabled on web. |
+| No thumbnails in a browser | Snapshots are kept per browser and deployed origin. Revisit the camera to capture a frame, and check that browser storage is enabled and has not been cleared. |
 | Browser build cannot reach the API | Check mixed-content restrictions (HTTPS page to HTTP API), certificate trust, and CORS. Native app requests are not subject to browser CORS. |
 
 For a browser build on a different origin, consult
