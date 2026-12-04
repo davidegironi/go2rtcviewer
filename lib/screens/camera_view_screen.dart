@@ -46,6 +46,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
   bool _pinchMessageShown = false;
   double _zoomScale = 1;
   double _panOffsetX = 0;
+  double _panOffsetY = 0;
   double _pinchStartDistance = 0;
   double _pinchStartScale = 1;
   final Map<int, Offset> _activePointers = <int, Offset>{};
@@ -88,6 +89,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
       _pinchOccurred = false;
       _zoomScale = 1;
       _panOffsetX = 0;
+      _panOffsetY = 0;
     });
     await SystemChrome.setEnabledSystemUIMode(
       enabled ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
@@ -120,9 +122,27 @@ class _CameraViewScreenState extends State<CameraViewScreen>
     }
   }
 
-  void _handlePointerMove(PointerMoveEvent event) {
-    if (!_activePointers.containsKey(event.pointer)) return;
+  void _handlePointerMove(PointerMoveEvent event, BoxConstraints constraints) {
+    final previousPosition = _activePointers[event.pointer];
+    if (previousPosition == null) return;
     _activePointers[event.pointer] = event.localPosition;
+    if (_activePointers.length == 1) {
+      if (!_isFullScreen || !_supportsPinchZoom || _zoomScale <= 1.001) {
+        return;
+      }
+      final delta = event.localPosition - previousPosition;
+      final maxOffsetX = constraints.maxWidth * (_zoomScale - 1) / 2;
+      final maxOffsetY = constraints.maxHeight * (_zoomScale - 1) / 2;
+      setState(() {
+        _panOffsetX = (_panOffsetX + delta.dx)
+            .clamp(-maxOffsetX, maxOffsetX)
+            .toDouble();
+        _panOffsetY = (_panOffsetY + delta.dy)
+            .clamp(-maxOffsetY, maxOffsetY)
+            .toDouble();
+      });
+      return;
+    }
     if (!_isFullScreen ||
         !_supportsPinchZoom ||
         _activePointers.length < 2 ||
@@ -140,9 +160,26 @@ class _CameraViewScreenState extends State<CameraViewScreen>
     if (scale != _zoomScale) {
       setState(() {
         _zoomScale = scale;
-        if (scale == 1) _panOffsetX = 0;
+        if (scale == 1) {
+          _panOffsetX = 0;
+          _panOffsetY = 0;
+        }
       });
     }
+  }
+
+  void _handleDoubleTap() {
+    if (!_supportsPinchZoom) return;
+    if (!_isFullScreen) {
+      unawaited(_setFullScreen(true));
+      setState(() => _zoomScale = 2);
+      return;
+    }
+    setState(() {
+      _zoomScale = _zoomScale > 1.001 ? 1 : 2;
+      _panOffsetX = 0;
+      _panOffsetY = 0;
+    });
   }
 
   void _handlePointerUp(PointerEvent event) {
@@ -184,6 +221,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
           setState(() {
             _zoomScale = 1;
             _panOffsetX = 0;
+            _panOffsetY = 0;
           });
         }
       },
@@ -299,20 +337,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                     }
                     return LayoutBuilder(
                       builder: (context, constraints) => GestureDetector(
-                        onHorizontalDragUpdate: (details) {
-                          if (!_isFullScreen ||
-                              !_supportsPinchZoom ||
-                              _zoomScale <= 1.001) {
-                            return;
-                          }
-                          final maxOffset =
-                              constraints.maxWidth * (_zoomScale - 1) / 2;
-                          setState(() {
-                            _panOffsetX = (_panOffsetX + details.delta.dx)
-                                .clamp(-maxOffset, maxOffset)
-                                .toDouble();
-                          });
-                        },
+                        onDoubleTap: _handleDoubleTap,
                         onHorizontalDragEnd: (details) {
                           if (_pinchOccurred ||
                               (_isFullScreen && _zoomScale > 1.001)) {
@@ -329,12 +354,13 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                           behavior: HitTestBehavior.opaque,
                           onPointerDown: (event) =>
                               _handlePointerDown(event, l10n),
-                          onPointerMove: _handlePointerMove,
+                          onPointerMove: (event) =>
+                              _handlePointerMove(event, constraints),
                           onPointerUp: _handlePointerUp,
                           onPointerCancel: _handlePointerUp,
                           child: ClipRect(
                             child: Transform.translate(
-                              offset: Offset(_panOffsetX, 0),
+                              offset: Offset(_panOffsetX, _panOffsetY),
                               child: Transform.scale(
                                 scale: _isFullScreen && _supportsPinchZoom
                                     ? _zoomScale

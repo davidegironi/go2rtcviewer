@@ -401,6 +401,43 @@ void main() {
     await second.up();
     await tester.pumpAndSettle();
 
+    final videoGesture = find
+        .ancestor(
+          of: find.byType(RTCVideoView),
+          matching: find.byType(GestureDetector),
+        )
+        .first;
+    await tester.tap(videoGesture);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(videoGesture);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Exit fullscreen'), findsOneWidget);
+    final doubleTappedInTransform = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.byType(RTCVideoView),
+            matching: find.byType(Transform),
+          )
+          .first,
+    );
+    expect(doubleTappedInTransform.transform.getMaxScaleOnAxis(), 2);
+
+    await tester.tap(videoGesture);
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(videoGesture);
+    await tester.pumpAndSettle();
+    final doubleTappedOutTransform = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.byType(RTCVideoView),
+            matching: find.byType(Transform),
+          )
+          .first,
+    );
+    expect(doubleTappedOutTransform.transform.getMaxScaleOnAxis(), 1);
+    await tester.tap(find.byTooltip('Exit fullscreen'));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byTooltip('Enter fullscreen'));
     await tester.pumpAndSettle();
     final fullscreenCenter = tester.getCenter(find.byType(RTCVideoView));
@@ -429,12 +466,6 @@ void main() {
     await left.up();
     await right.up();
     await tester.pumpAndSettle();
-    final videoGesture = find
-        .ancestor(
-          of: find.byType(RTCVideoView),
-          matching: find.byType(GestureDetector),
-        )
-        .first;
     await tester.drag(videoGesture, const Offset(-40, 0));
     await tester.pumpAndSettle();
     final pannedLeftTransform = tester.widget<Transform>(
@@ -445,7 +476,11 @@ void main() {
           )
           .last,
     );
-    expect(pannedLeftTransform.transform.getTranslation().x, lessThan(0));
+    expect(
+      pannedLeftTransform.transform.getTranslation().x,
+      lessThan(0),
+      reason: 'horizontal pan left',
+    );
     expect(viewer.current, cameras.first);
 
     await tester.drag(videoGesture, const Offset(80, 0));
@@ -460,6 +495,35 @@ void main() {
     );
     expect(pannedRightTransform.transform.getTranslation().x, greaterThan(0));
     expect(viewer.current, cameras.first);
+
+    await tester.drag(videoGesture, const Offset(0, -40));
+    await tester.pumpAndSettle();
+    final pannedUpTransform = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.byType(RTCVideoView),
+            matching: find.byType(Transform),
+          )
+          .last,
+    );
+    expect(
+      pannedUpTransform.transform.getTranslation().y,
+      lessThan(0),
+      reason: 'vertical pan up',
+    );
+    expect(viewer.current, cameras.first);
+
+    await tester.drag(videoGesture, const Offset(0, 80));
+    await tester.pumpAndSettle();
+    final pannedDownTransform = tester.widget<Transform>(
+      find
+          .ancestor(
+            of: find.byType(RTCVideoView),
+            matching: find.byType(Transform),
+          )
+          .last,
+    );
+    expect(pannedDownTransform.transform.getTranslation().y, greaterThan(0));
 
     await viewer.next();
     await tester.pumpAndSettle();
