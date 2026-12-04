@@ -18,6 +18,49 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'cubits_test.dart' show FakeAccountService, FakeSnapshotService;
 
 void main() {
+  for (final locale in AppLocalizations.supportedLocales) {
+    testWidgets('login fields work in ${locale.languageCode}', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      GetIt.instance.registerSingleton<SettingsService>(SettingsService());
+      GetIt.instance.registerSingleton<AccountService>(FakeAccountService());
+      GetIt.instance.registerSingleton<SnapshotService>(FakeSnapshotService());
+      addTearDown(() async {
+        await GetIt.instance.unregister<SettingsService>();
+        await GetIt.instance.unregister<AccountService>();
+        await GetIt.instance.unregister<SnapshotService>();
+      });
+      final platform = tester.binding.platformDispatcher;
+      platform.localeTestValue = locale;
+      addTearDown(platform.clearLocaleTestValue);
+
+      await tester.pumpWidget(const App());
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(3));
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'http://example.com');
+      await tester.enterText(fields.at(1), 'user');
+      await tester.enterText(fields.at(2), 'password');
+      await tester.pump();
+      expect(
+        tester.widget<TextFormField>(fields.at(0)).controller!.text,
+        'http://example.com',
+      );
+      expect(
+        tester.widget<TextFormField>(fields.at(1)).controller!.text,
+        'user',
+      );
+      expect(
+        tester.widget<TextFormField>(fields.at(2)).controller!.text,
+        'password',
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
   testWidgets('app starts using the platform locale in system language mode', (
     tester,
   ) async {

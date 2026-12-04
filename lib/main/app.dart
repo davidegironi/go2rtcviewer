@@ -92,7 +92,10 @@ class _AppViewState extends State<_AppView> {
       themeMode: settings.themeMode,
       locale: context.read<SettingsCubit>().locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [
+        ...AppLocalizations.localizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       home: BlocBuilder<SessionCubit, SessionState>(
         builder: (context, state) => AppRoute.rootScreen(state),
       ),
